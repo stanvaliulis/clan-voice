@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Clan Voice</title>
+<meta name="description" content="A ten-minute-a-day speech practice den.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clan Voice">
+<meta name="theme-color" content="#0A100E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{
+    --bg:#0A100E; --panel:#152019; --panel2:#1A2820; --raised:#20302700; --line:#2E463A;
+    --moss:#8CC070; --ember:#E88A42; --gold:#F5CB5E; --bone:#F0EBDD;
+    --muted:#93A495; --blood:#BC5C41;
+    --display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --r:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);min-height:100%}
+  body{
+    font-family:var(--body);color:var(--bone);
+    background:
+      radial-gradient(120% 55% at 50% 0%,#1B2C24 0%,rgba(10,16,14,0) 70%),
+      radial-gradient(80% 40% at 85% 12%,rgba(245,203,94,.07) 0%,rgba(10,16,14,0) 70%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  }
+  button{font-family:var(--body);touch-action:manipulation;user-select:none;color:inherit}
+  #app{max-width:600px;margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top)) 18px calc(48px + env(safe-area-inset-bottom))}
+  @media (min-width:760px){#app{max-width:700px;padding-top:calc(24px + env(safe-area-inset-top))}
+    .word{font-size:46px !important} h1{font-size:38px}}
+
+  /* ---- screen transition ---- */
+  @keyframes cvEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #app.enter{animation:cvEnter .34s cubic-bezier(.2,.7,.3,1) both}
+
+  /* ---- top bar ---- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;
+    padding:7px 13px;margin-bottom:12px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(46,70,58,.5),rgba(21,32,25,.7));
+    border:1px solid rgba(140,192,112,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 18px rgba(0,0,0,.35)}
+  .tbLeft{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+  .tbRank{color:var(--moss)} .tbSep{color:var(--line)} .tbSeason{color:var(--muted)}
+  .tbRight{display:flex;align-items:center;gap:10px}
+  .tbStreak{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ember)}
+  .tbBtn{background:none;border:none;padding:4px;cursor:pointer;display:grid;place-items:center}
+
+  /* ---- surfaces ---- */
+  .stack{display:flex;flex-direction:column;gap:15px}
+  .row{display:flex;gap:11px}
+  .card{
+    background:linear-gradient(168deg,var(--panel2) 0%,var(--panel) 62%);
+    border:1px solid var(--line);border-radius:var(--r);padding:18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 10px 26px -14px rgba(0,0,0,.85);
+    position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:var(--r);
+    background:radial-gradient(120% 70% at 12% 0%,rgba(255,255,255,.045),transparent 60%)}
+  .eyebrow{font-size:10.5px;letter-spacing:2.3px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .d{font-family:var(--display)}
+  h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:.2px}
+  h1{font-size:31px} h2{font-size:26px} h3{font-size:19px}
+  p{margin:0;line-height:1.6}
+  .muted{color:var(--muted);font-size:14.5px;line-height:1.62}
+  .wordmark{font-size:13px;letter-spacing:8px;color:var(--moss);text-transform:uppercase;opacity:.9}
+  .word{font-family:var(--display);font-size:36px;line-height:1.22;word-break:break-word;text-align:center;
+    text-shadow:0 2px 18px rgba(0,0,0,.5)}
+  .center{text-align:center}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+  /* ---- buttons ---- */
+  .btn{border:none;border-radius:999px;padding:16px 22px;font-size:17px;font-weight:700;
+    background:linear-gradient(180deg,#9BCE7C,#6FA755);color:#0A100E;width:100%;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(140,192,112,.6);
+    transition:transform .13s cubic-bezier(.2,.7,.3,1),filter .2s,opacity .2s}
+  .btn:active{transform:scale(.965);filter:brightness(1.08)}
+  .btn.ember{background:linear-gradient(180deg,#F19A55,#D26F2A);color:#20120A;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(232,138,66,.6)}
+  .btn.ghost{background:linear-gradient(180deg,rgba(46,70,58,.35),rgba(21,32,25,.3));color:var(--bone);
+    border:1.5px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .btn.small{padding:11px 16px;font-size:14px;width:auto;flex:1}
+  .btn[disabled]{opacity:.32;cursor:default;box-shadow:none}
+  .link{background:none;border:none;color:var(--muted);font-size:13.5px;text-decoration:underline;
+    cursor:pointer;padding:9px;width:100%}
+  .link.moss{color:var(--moss);text-decoration:none;font-size:16px;padding:0 0 14px;text-align:left}
+
+  /* ---- hero ---- */
+  .heroWrap{position:relative;border-radius:var(--r);overflow:hidden;
+    box-shadow:0 18px 40px -20px rgba(0,0,0,.9)}
+  .heroFade{position:absolute;inset:auto 0 0 0;height:64%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,16,14,0),rgba(10,16,14,.72))}
+  .heroCat{position:absolute;left:6px;bottom:-8px;background:none;border:none;padding:0;cursor:pointer;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.65));animation:cvBreathe 5.5s ease-in-out infinite}
+  @keyframes cvBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.012)}}
+  @keyframes cvPet{0%{transform:scale(1)}35%{transform:scale(1.06) rotate(-1.5deg)}100%{transform:scale(1)}}
+  .heroCat.pet{animation:cvPet .5s ease-out}
+  .heroTag{position:absolute;right:15px;bottom:14px;text-align:right;
+    text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 30px rgba(0,0,0,.6)}
+
+  /* ---- scene life ---- */
+  .scene{display:block;width:100%;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+  @keyframes cvFall{from{transform:translateY(-24px)}to{transform:translateY(224px)}}
+  @keyframes cvDrift{from{transform:translate(-16px,-24px) rotate(0)}to{transform:translate(26px,214px) rotate(320deg)}}
+  @keyframes cvHover{0%,100%{transform:translate(0,0);opacity:.25}
+    30%{transform:translate(9px,-7px);opacity:.95}70%{transform:translate(-7px,5px);opacity:.5}}
+  @keyframes cvTwinkle{0%,100%{opacity:.35}50%{opacity:.95}}
+  @keyframes cvMistX{0%{transform:translateX(-26px)}50%{transform:translateX(26px)}100%{transform:translateX(-26px)}}
+  @keyframes cvOwl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .cvSnow{animation:cvFall linear infinite}
+  .cvLeafP{animation:cvDrift linear infinite}
+  .cvFly{animation:cvHover ease-in-out infinite}
+  .cvStar{animation:cvTwinkle 4.5s ease-in-out infinite}
+  .cvMist{animation:cvMistX 26s ease-in-out infinite}
+  .cvMist2{animation:cvMistX 34s ease-in-out infinite reverse}
+  .cvBlinkA{animation:cvOwl 7s ease-in-out infinite;transform-origin:center}
+  @keyframes cvEyeBlink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+  .cvEye{animation:cvEyeBlink 6.5s ease-in-out infinite;transform-origin:95px 70px}
+
+  /* ---- components ---- */
+  .mentor{display:flex;gap:11px;align-items:center;border-radius:var(--r);padding:12px 15px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045);animation:cvEnter .4s ease-out both}
+  .mentor .say{font-family:var(--display);font-size:16.5px;line-height:1.45;color:var(--bone)}
+  .mentor .who{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:2px}
+  .pad{background:linear-gradient(180deg,rgba(46,70,58,.4),rgba(21,32,25,.5));
+    border:2px solid var(--line);border-radius:var(--r);padding:20px 12px;
+    display:grid;place-items:center;gap:9px;cursor:pointer;touch-action:none;width:100%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .25s,background .25s,transform .12s}
+  .pad:active{transform:scale(.985)}
+  .pad .hint{font-size:13.5px;color:var(--muted);font-weight:600;text-align:center;line-height:1.45}
+  .bar{height:10px;background:rgba(46,70,58,.45);border-radius:99px;overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--gold));
+    border-radius:99px;transition:width .12s linear;box-shadow:0 0 14px rgba(245,203,94,.5)}
+  .chip{background:linear-gradient(180deg,rgba(46,70,58,.3),rgba(21,32,25,.3));
+    border:1.5px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:9px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s}
+  .chip.on{border-color:var(--moss);background:rgba(140,192,112,.16);color:var(--bone);
+    box-shadow:0 0 16px -4px rgba(140,192,112,.6)}
+  .swatch{border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.35);transition:transform .18s,border-color .18s}
+  .swatch.on{border-color:var(--gold);transform:scale(1.08)}
+  .namebtn{background:linear-gradient(168deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+    color:var(--bone);border-radius:13px;padding:11px 3px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s}
+  .namebtn.on{border-color:var(--moss);background:rgba(140,192,112,.16)}
+  .pickcard{flex:1;min-width:96px;background:linear-gradient(168deg,var(--panel2),var(--panel));
+    border:1.5px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center;cursor:pointer;
+    color:var(--bone);transition:all .2s}
+  .pickcard.on{border-color:var(--gold);background:rgba(245,203,94,.09);
+    box-shadow:0 0 22px -8px rgba(245,203,94,.7)}
+  .tap{width:74px;height:74px;border-radius:50%;
+    background:linear-gradient(180deg,rgba(46,70,58,.45),rgba(21,32,25,.5));
+    border:2px solid var(--line);display:grid;place-items:center;cursor:pointer;padding:0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:all .18s}
+  .tap:active{transform:scale(.93)}
+  .stat{flex:1;text-align:center;padding:13px}
+  .stat b{display:block;font-family:var(--display);font-weight:400;font-size:28px;
+    text-shadow:0 0 22px currentColor}
+  .stat span{font-size:10px;letter-spacing:1px;color:var(--muted)}
+  .feel{flex:1;background:linear-gradient(168deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+    border-radius:18px;padding:18px 6px;cursor:pointer;display:grid;gap:6px;place-items:center;
+    color:var(--bone);transition:all .2s}
+  .feel.on{border-color:var(--moss);background:rgba(140,192,112,.16);transform:translateY(-2px)}
+  .feel.off{opacity:.3}
+  .feel span{font-size:11.5px;font-weight:600}
+  .meter{height:112px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(21,32,25,.9),rgba(32,48,39,.6));
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
+  .stone{width:88px;height:62px;border-radius:44px/31px;cursor:pointer;color:var(--muted);
+    background:linear-gradient(180deg,#3A4740,#242F28);border:2px solid var(--line);
+    display:grid;place-items:center;font-size:12.5px;font-weight:700;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.07),0 6px 12px -6px rgba(0,0,0,.8);transition:all .22s}
+  .stone.on{border-color:var(--gold);color:var(--bone);
+    background:linear-gradient(180deg,#5A5236,#332F22);box-shadow:0 0 20px -6px rgba(245,203,94,.8)}
+  .places{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .place{background:linear-gradient(168deg,rgba(32,48,39,.7),rgba(21,32,25,.7));
+    border:1.5px solid var(--line);border-radius:15px;padding:12px 14px;text-align:left;
+    cursor:pointer;color:var(--bone);width:100%;transition:all .2s}
+  .place.on{border-color:var(--gold);box-shadow:0 0 20px -8px rgba(245,203,94,.7)}
+  .place[disabled]{opacity:.4;cursor:default}
+  audio{width:100%;margin-top:10px}
+  input[type=range]{height:30px}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ==========================================================
+   CLAN VOICE v3 — data + art engine
+   Original forest-clan world. Not affiliated with any book series.
+   ========================================================== */
+"use strict";
+
+/* ---------------- pelts, eyes, names ---------------- */
+var PELTS=[
+ {id:"ginger",name:"Ginger",lit:"#F0AE68",mid:"#C9752F",dark:"#7E3F14",mark:"#7E3F14",pat:"tabby"},
+ {id:"gray",  name:"Gray tabby",lit:"#B6C1CA",mid:"#77848F",dark:"#3E4952",mark:"#3E4952",pat:"tabby"},
+ {id:"smoke", name:"Black smoke",lit:"#606C75",mid:"#343D45",dark:"#12181D",mark:"#12181D",pat:"none"},
+ {id:"cream", name:"Cream",lit:"#F2E3C2",mid:"#D9C298",dark:"#A98F63",mark:"#B99A6B",pat:"point"},
+ {id:"brown", name:"Brown tabby",lit:"#BE9C68",mid:"#87693F",dark:"#4A371E",mark:"#4A371E",pat:"tabby"},
+ {id:"snow",  name:"Snow white",lit:"#FBF7EC",mid:"#DED9CB",dark:"#ABA598",mark:"#C6C0B0",pat:"none"},
+ {id:"tort",  name:"Tortoiseshell",lit:"#DB9450",mid:"#8A5A2C",dark:"#2B241E",mark:"#241E19",pat:"patch"},
+ {id:"blue",  name:"Blue-gray",lit:"#9FAFB6",mid:"#6F8188",dark:"#43535A",mark:"#43535A",pat:"none"}];
+var EYES=["#8FD46A","#F2C452","#5FB4D8","#D98A4A","#B57FD8"];
+var PREFIXES=["Bramble","Ember","Storm","Frost","Dusk","Robin","Flint","Willow","Ash","Talon",
+ "Cinder","Rowan","Otter","Hawk","Moss","Fern","Pebble","Shade","Thistle","Raven","Birch","Kestrel"];
+
+/* ---------------- ranks ---------------- */
+var RANKS=[
+ {at:0, name:"Kit",           suffix:"kit",   note:"Just found your paws."},
+ {at:1, name:"Apprentice",    suffix:"paw",   note:"Training every day."},
+ {at:6, name:"Hunter",        suffix:"paw",   note:"You feed the clan now."},
+ {at:14,name:"Warrior",       suffix:"claw",  note:"You earned your warrior name."},
+ {at:26,name:"Senior Warrior",suffix:"heart", note:"The younger cats watch you."},
+ {at:42,name:"Deputy",        suffix:"storm", note:"Second only to the leader."},
+ {at:62,name:"Clan Leader",   suffix:"star",  note:"You speak for every cat here."},
+ {at:88,name:"Voice of the Wood",suffix:"song",note:"Four clans know your name."}];
+
+/* ---------------- seasons ---------------- */
+var SEASONS=[
+ {id:"newleaf",name:"Newleaf",sky:["#3C5F68","#22423C","#12241F"],leaf:"#527F44",leafDark:"#2C4E2E",
+  ground:"#26402A",glow:"#7FA86A",note:"Everything is coming back."},
+ {id:"greenleaf",name:"Greenleaf",sky:["#31505A","#193530","#0E211C"],leaf:"#42713B",leafDark:"#22432A",
+  ground:"#20381F",glow:"#8FBE6A",note:"Long warm nights, full pile."},
+ {id:"leaffall",name:"Leaf-fall",sky:["#4A3F4E","#2A2A2A","#161C1B"],leaf:"#A6702C",leafDark:"#5E401F",
+  ground:"#3A3320",glow:"#D69A47",note:"The wood is going gold and letting go."},
+ {id:"leafbare",name:"Leaf-bare",sky:["#38495C","#1A2A33","#0D1719"],leaf:"#6B7A7E",leafDark:"#3D4B50",
+  ground:"#49565A",glow:"#B8CDD4",note:"Cold ground, thin prey, hard training."}];
+function seasonOf(n){return SEASONS[Math.floor(n/8)%4]}
+
+/* ---------------- clans ---------------- */
+var CLANS=[
+ {id:"ember",name:"Emberclan",at:0,terrain:"pine forest",accent:"#E4813C",
+  blurb:"Hunters of the deep pinewood. Patient, warm, and slow to anger.",
+  gift:"stretch",token:"A pine cone, chewed at one end."},
+ {id:"mist",name:"Mistclan",at:16,terrain:"river and marsh",accent:"#5FB4D8",
+  blurb:"River cats. They swim, they wait, and they never hurry a word.",
+  gift:"reed",token:"A grey feather from a heron."},
+ {id:"thorn",name:"Thornclan",at:30,terrain:"high moor",accent:"#C98BC0",
+  blurb:"Runners on the open moor. Fast, blunt, and hard to keep up with.",
+  gift:"heather",token:"A sprig of dried heather."},
+ {id:"ash",name:"Ashclan",at:46,terrain:"mountain pines",accent:"#9FAFB6",
+  blurb:"Climbers of the scree. Quiet cats with very loud voices.",
+  gift:"gorge",token:"A splinter of white stone."}];
+function clanOf(id){for(var i=0;i<CLANS.length;i++)if(CLANS[i].id===id)return CLANS[i];return CLANS[0]}
+
+/* ---------------- places ---------------- */
+var PLACES=[
+ {id:"hollow", clan:"ember",off:0, name:"The Training Hollow", art:"hollow", amb:"forest", blurb:"Soft moss, high walls, nobody watching."},
+ {id:"rocks",  clan:"ember",off:2, name:"Sunning Rocks",       art:"rocks", amb:"river",  blurb:"Warm stone by the water. Good for lazy talking."},
+ {id:"owl",    clan:"ember",off:4, name:"The Owl Tree",        art:"owl", amb:"forest",    blurb:"An old oak with a hole halfway up. Something lives there."},
+ {id:"thorn",  clan:"ember",off:7, name:"The Thornwall",       art:"thorn", amb:"forest",  blurb:"The bramble barrier around camp. Talk quietly here."},
+ {id:"ridge",  clan:"ember",off:10,name:"Ember Ridge",         art:"ridge", amb:"wind",  blurb:"The whole territory below you, going dark."},
+ {id:"reeds",  clan:"mist", off:0, name:"The Reed Beds",       art:"reeds", amb:"river",  blurb:"Green walls taller than you, whispering all day."},
+ {id:"steps",  clan:"mist", off:2, name:"The Stepping Stones", art:"steps", amb:"river",  blurb:"Eight stones across fast water. Don't rush."},
+ {id:"heron",  clan:"mist", off:4, name:"Heron Pool",          art:"heron", amb:"river",  blurb:"Still, deep, and full of fish nobody can catch."},
+ {id:"drowned",clan:"mist", off:7, name:"The Drowned Oak",     art:"drowned", amb:"river",blurb:"A dead tree standing in the river, half under."},
+ {id:"fog",    clan:"mist", off:10,name:"The Fogbank",         art:"fog", amb:"wind",    blurb:"You can't see a tail-length. You have to be heard."},
+ {id:"heath",  clan:"thorn",off:0, name:"The Heather Run",     art:"heath", amb:"wind",  blurb:"Purple to the horizon and nowhere to hide."},
+ {id:"windless",clan:"thorn",off:2,name:"Windless Hollow",     art:"windless", amb:"quiet",blurb:"A dip in the moor where the noise stops dead."},
+ {id:"warren", clan:"thorn",off:4, name:"The Rabbit Warren",   art:"warren", amb:"wind", blurb:"Holes everywhere. Something is always listening."},
+ {id:"stone",  clan:"thorn",off:7, name:"The Standing Stone",  art:"stone", amb:"wind",  blurb:"Older than the clans. It leans into the wind."},
+ {id:"view",   clan:"thorn",off:10,name:"The Long View",       art:"view", amb:"wind",   blurb:"Four territories at once, if the air is clear."},
+ {id:"scree",  clan:"ash",  off:0, name:"The Scree Slope",     art:"scree", amb:"wind",  blurb:"Loose stone that moves under your paws."},
+ {id:"cathedral",clan:"ash",off:2, name:"Pine Cathedral",      art:"cathedral", amb:"forest",blurb:"Trunks like pillars. Your voice comes back to you."},
+ {id:"ledge",  clan:"ash",  off:4, name:"Eagle Ledge",         art:"ledge", amb:"wind",  blurb:"A shelf of rock with a very long drop."},
+ {id:"snowmelt",clan:"ash", off:7, name:"Snowmelt Cave",       art:"snowmelt", amb:"cave",blurb:"Cold water running out of the mountain, all year."},
+ {id:"silent", clan:"ash",  off:10,name:"The Silent Wood",     art:"silent", amb:"quiet", blurb:"No birds. No wind. Just you talking."},
+ {id:"four",   clan:"all",  off:21,name:"Fourtrees Hollow",    art:"four", amb:"forest",   blurb:"Where all four clans meet at the full moon."},
+ {id:"moon",   clan:"all",  off:66,name:"Moonstone Cave",      art:"moon", amb:"cave",   blurb:"Cold, quiet, and it echoes your voice back at you."}];
+function placeOf(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)return PLACES[i];return PLACES[0]}
+function placeUnlockAt(pl){
+  if(pl.clan==="all")return pl.off;
+  return clanOf(pl.clan).at + pl.off;
+}
+function placesOpen(n){return PLACES.filter(function(p){return n>=placeUnlockAt(p)})}
+function clansOpen(n){return CLANS.filter(function(c){return n>=c.at})}
+
+/* ---------------- mentors ---------------- */
+var MENTORS=[
+ {id:"ash",name:"Ashfoot",pelt:"gray",eye:"#5FB4D8",style:"Calm and patient",
+  hello:["Good. You came. Sit where the moss is soft.","There you are. The forest waited for you.",
+   "Take your time getting settled. We have all evening.","You look like you slept badly. We'll go gently."],
+  intro:["Watch me first, then you try.","No rush on this one.","We do this slowly on purpose.",
+   "If it goes wrong we simply do it again."],
+  praise:["That was steady work.","You held that well.","Good. Again tomorrow.","You're easier to follow than you were a moon ago."]},
+ {id:"brindle",name:"Brindlestripe",pelt:"brown",eye:"#F2C452",style:"Warm and funny",
+  hello:["There's my apprentice! I nearly ate your share.","You're late. I'm joking. Sit down.",
+   "I've been telling the elders about you. All good things. Mostly.","Guess who fell in the river today. Not you."],
+  intro:["This one's my favourite. You'll see why.","Right. Bit of a strange one, this.",
+   "Don't laugh at me while I explain it.","I was terrible at this as an apprentice. Truly terrible."],
+  praise:["Ha! Look at you.","Better than mine, and I've been doing it for seasons.",
+   "The elders would be impressed. Don't tell them I said so.","I'm putting that one in a story."]},
+ {id:"gray",name:"Grayfang",pelt:"smoke",eye:"#8FD46A",style:"Gruff but proud",
+  hello:["You're here. Good.","On your paws. We're working.","No talking about the weather. Let's go.",
+   "You've got that look. The stubborn one. Use it."],
+  intro:["Listen once. I won't repeat it.","Do it properly or don't do it.",
+   "This is how warriors are made. Pay attention.","Everyone finds this hard. Everyone."],
+  praise:["Acceptable. More than acceptable.","Hm. Well done.",
+   "You're getting hard to teach. That's a compliment.","I'd take you on a border patrol. Any of them."]},
+ {id:"dapple",name:"Dapplewing",pelt:"tort",eye:"#B57FD8",style:"Curious and odd",
+  hello:["I've been awake since moonhigh thinking about voices.","Sit. I want to try something.",
+   "Do you know what a heron does before it strikes? Nothing. For a long time.",
+   "I counted the words you said yesterday. Not really. But imagine."],
+  intro:["Nobody else teaches this. That's their loss.","There's a trick hidden in this one.",
+   "Do it wrong first. On purpose. Then do it right.","This one is about the listener, not you."],
+  praise:["Fascinating. Genuinely.","You did the thing I hoped you'd do.",
+   "That's the version I'll teach the next apprentice.","See? Not so strange after all."]}];
+function mentorOf(id){for(var i=0;i<MENTORS.length;i++)if(MENTORS[i].id===id)return MENTORS[i];return MENTORS[0]}
+
+/* ==========================================================
+   SOUND — all synthesised, no audio files to ship
+   ========================================================== */
+var Snd={ctx:null,master:null,ambGain:null,amb:null,on:true,ready:false,cur:null,owl:null};
+Snd.boot=function(){
+ if(Snd.ready)return true;
+ var AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return false;
+ try{Snd.ctx=new AC()}catch(e){return false}
+ Snd.master=Snd.ctx.createGain();Snd.master.gain.value=Snd.on?0.9:0;
+ Snd.master.connect(Snd.ctx.destination);
+ Snd.ambGain=Snd.ctx.createGain();Snd.ambGain.gain.value=0;Snd.ambGain.connect(Snd.master);
+ Snd.ready=true;return true;
+};
+Snd.resume=function(){if(Snd.ctx&&Snd.ctx.state==="suspended")Snd.ctx.resume()};
+Snd.setMuted=function(v){
+ Snd.on=!v;
+ if(Snd.master)Snd.master.gain.setTargetAtTime(v?0:0.9,Snd.ctx.currentTime,.05);
+};
+Snd.noiseBuf=function(sec){
+ var n=Math.max(1,Math.floor(Snd.ctx.sampleRate*sec));
+ var b=Snd.ctx.createBuffer(1,n,Snd.ctx.sampleRate),d=b.getChannelData(0);
+ for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+ return b;
+};
+Snd.tone=function(freq,dur,type,vol,when,slide){
+ if(!Snd.ready||!Snd.on)return;
+ var t=Snd.ctx.currentTime+(when||0);
+ var o=Snd.ctx.createOscillator(),g=Snd.ctx.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.linearRampToValueAtTime(vol||.16,t+.014);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ o.connect(g);g.connect(Snd.master);o.start(t);o.stop(t+dur+.06);
+};
+Snd.hit=function(dur,freq,q,vol,when){
+ if(!Snd.ready||!Snd.on)return;
+ var t=Snd.ctx.currentTime+(when||0);
+ var s=Snd.ctx.createBufferSource();s.buffer=Snd.noiseBuf(dur+.06);
+ var f=Snd.ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=q||1;
+ var g=Snd.ctx.createGain();
+ g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ s.connect(f);f.connect(g);g.connect(Snd.master);s.start(t);s.stop(t+dur+.06);
+};
+Snd.fx=function(name){
+ if(!Snd.ready||!Snd.on)return;
+ switch(name){
+  case "tap":    Snd.hit(.05,900,1.4,.09); break;
+  case "step":   Snd.hit(.09,320,1.1,.12); Snd.tone(140,.09,"sine",.05); break;
+  case "soft":   Snd.tone(520,.2,"sine",.07,0,680); break;
+  case "good":   Snd.tone(659,.26,"sine",.12); Snd.tone(988,.3,"sine",.08,.07); break;
+  case "great":  Snd.tone(523,.24,"sine",.12); Snd.tone(784,.26,"sine",.1,.08);
+                 Snd.tone(1046,.44,"sine",.08,.16); break;
+  case "prey":   Snd.hit(.07,1500,2.2,.09); Snd.tone(880,.1,"triangle",.055,.03); break;
+  case "page":   Snd.hit(.14,2600,.8,.055); break;
+  case "rank":   [392,523,659,784].forEach(function(f,i){Snd.tone(f,.75,"sine",.11,i*.18)});
+                 Snd.tone(98,1.8,"sine",.09); break;
+  case "clan":   [440,554,659].forEach(function(f,i){Snd.tone(f,.9,"triangle",.085,i*.1)}); break;
+  case "gather": Snd.hit(.5,90,.6,.26); Snd.hit(.5,90,.6,.2,.42); Snd.hit(.6,90,.6,.16,.84);
+                 Snd.tone(65,2.4,"sine",.09); break;
+  case "breath": Snd.hit(1.0,620,.5,.045); break;
+  case "purr":   (function(){
+     var t=Snd.ctx.currentTime,s=Snd.ctx.createBufferSource();s.buffer=Snd.noiseBuf(1.5);
+     var f=Snd.ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=290;
+     var g=Snd.ctx.createGain(),lfo=Snd.ctx.createOscillator(),lg=Snd.ctx.createGain();
+     lfo.frequency.value=25;lg.gain.value=.075;g.gain.value=.085;
+     lfo.connect(lg);lg.connect(g.gain);
+     s.connect(f);f.connect(g);g.connect(Snd.master);
+     lfo.start(t);s.start(t);s.stop(t+1.35);lfo.stop(t+1.4);
+     g.gain.setTargetAtTime(0,t+1.0,.1);})(); break;
+ }
+};
+Snd.ambient=function(kind){
+ if(!Snd.ready)return;
+ if(Snd.cur===kind)return;
+ Snd.cur=kind;
+ if(Snd.owl){clearTimeout(Snd.owl);Snd.owl=null}
+ if(Snd.amb){try{Snd.amb.stop()}catch(e){}Snd.amb=null}
+ Snd.ambGain.gain.setTargetAtTime(0,Snd.ctx.currentTime,.4);
+ if(!kind||kind==="quiet"||!Snd.on)return;
+ var t=Snd.ctx.currentTime;
+ var s=Snd.ctx.createBufferSource();s.buffer=Snd.noiseBuf(4);s.loop=true;
+ var f=Snd.ctx.createBiquadFilter();
+ var lfo=Snd.ctx.createOscillator(),lg=Snd.ctx.createGain(),vol=.045;
+ if(kind==="river"){f.type="bandpass";f.frequency.value=1100;f.Q.value=.6;lfo.frequency.value=.14;lg.gain.value=260;vol=.07}
+ else if(kind==="wind"){f.type="lowpass";f.frequency.value=520;lfo.frequency.value=.07;lg.gain.value=240;vol=.065}
+ else if(kind==="cave"){f.type="lowpass";f.frequency.value=200;lfo.frequency.value=.05;lg.gain.value=60;vol=.05}
+ else{f.type="lowpass";f.frequency.value=380;lfo.frequency.value=.05;lg.gain.value=120;vol=.042}
+ lfo.connect(lg);lg.connect(f.frequency);
+ s.connect(f);f.connect(Snd.ambGain);
+ s.start(t);lfo.start(t);Snd.amb=s;
+ Snd.ambGain.gain.setTargetAtTime(vol,t,1.2);
+ if(kind==="forest"){
+  (function loop(){
+   Snd.owl=setTimeout(function(){
+    if(Snd.cur!=="forest"||!Snd.on)return;
+    Snd.tone(420,.5,"sine",.045);Snd.tone(392,.45,"sine",.035,.42);
+    loop();
+   },11000+Math.random()*20000);
+  })();
+ }
+};
+Snd.duck=function(down){
+ if(!Snd.ready)return;
+ Snd.ambGain.gain.setTargetAtTime(down?0:(Snd.cur&&Snd.cur!=="quiet"?.05:0),Snd.ctx.currentTime,.3);
+};
+
+/* ==========================================================
+   ART
+   ========================================================== */
+/* Drop real artwork in without touching any other code:
+     ART.cat.ginger   = "art/cat-ginger.png";
+     ART.scene.hollow = "art/hollow.jpg";
+   Anything left blank keeps the drawn art below. */
+var ART={cat:{},scene:{}};
+function artImg(src,w,h,cls){
+ return '<img src="'+src+'" alt="" '+(cls?'class="'+cls+'" ':'')+
+  'style="width:'+(w?w+'px':'100%')+';'+(h?'height:'+h+'px;object-fit:cover;':'')+'display:block" aria-hidden="true">';
+}
+var UID=0;
+function uid(){return "g"+(++UID)}
+function rnd(seed,i){var x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x)}
+function mix(a,b,t){
+ function h(c){c=c.replace("#","");return [parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]}
+ var A=h(a),B=h(b),o="#";
+ for(var i=0;i<3;i++){var v=Math.round(A[i]+(B[i]-A[i])*t).toString(16);o+=v.length<2?"0"+v:v}
+ return o;
+}
+/* many short tapered strokes along an elliptical contour — this is what kills the clip-art look */
+function fur(cx,cy,rx,ry,a0,a1,n,len,col,w,op,seed,out){
+ var s="";
+ for(var i=0;i<n;i++){
+  var t=a0+(a1-a0)*(i/(n-1)),j=rnd(seed,i);
+  var x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t);
+  var L=len*(.55+j*.9),ang=t+(j-.5)*.55;
+  var x2=x+Math.cos(ang)*L*(out||1),y2=y+Math.sin(ang)*L*(out||1);
+  s+='M'+x.toFixed(1)+' '+y.toFixed(1)+'Q'+((x+x2)/2+(j-.5)*3.5).toFixed(1)+' '+
+     ((y+y2)/2+(j-.5)*2).toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1);
+ }
+ return '<path d="'+s+'" stroke="'+col+'" stroke-width="'+w+'" opacity="'+op+'" fill="none" stroke-linecap="round"/>';
+}
+
+function catArt(peltId,eyeCol,size,opt){
+ opt=opt||{};
+ if(ART.cat[peltId])return artImg(ART.cat[peltId],size);
+ var P=PELTS[0];for(var i=0;i<PELTS.length;i++)if(PELTS[i].id===peltId)P=PELTS[i];
+ var g=uid(),rim=opt.rim||"#FFF3D2",sd=peltId.length*7+3;
+ var deep=mix(P.dark,"#000000",.35),soft=mix(P.lit,"#FFFFFF",.25);
+ var marks="";
+ if(P.pat==="tabby"){
+  marks='<g fill="'+P.mark+'" opacity=".3">'+
+   '<path d="M112 120 q22 6 32 -2 q-10 14 -32 8 z"/><path d="M110 143 q24 6 34 -2 q-12 15 -34 8 z"/>'+
+   '<path d="M111 166 q22 6 31 -2 q-11 14 -31 8 z"/></g>'+
+   '<g fill="'+P.mark+'" opacity=".36">'+
+   '<path d="M95 40 q3 -13 1 -20 q7 8 7 20 z"/><path d="M82 43 q-4 -12 -8 -17 q2 11 3 19 z"/>'+
+   '<path d="M108 43 q5 -12 9 -17 q-2 11 -3 19 z"/></g>';
+ } else if(P.pat==="patch"){
+  marks='<g fill="'+P.lit+'" opacity=".85"><path d="M122 102 q25 17 23 52 q-4 24 -16 32 q-15 -41 -7 -84 z"/>'+
+   '<path d="M78 50 q-11 14 -8 29 q13 -6 19 -22 z"/></g>';
+ } else if(P.pat==="point"){
+  marks='<g fill="'+P.mark+'" opacity=".4"><path d="M66 36 q4 -20 10 -26 q9 10 11 26 z"/>'+
+   '<path d="M124 36 q-4 -20 -10 -26 q-9 10 -11 26 z"/><ellipse cx="95" cy="90" rx="19" ry="12"/></g>';
+ }
+ var eyes=opt.sleep
+  ? '<path d="M75 70 q9 7 18 0M97 70 q9 7 18 0" stroke="'+deep+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+  : '<g class="cvEye">'+
+    '<path d="M74 70 q10 -11 20 -1 q-10 10 -20 1 z" fill="'+mix(eyeCol,"#000000",.4)+'"/>'+
+    '<path d="M116 70 q-10 -11 -20 -1 q10 10 20 1 z" fill="'+mix(eyeCol,"#000000",.4)+'"/>'+
+    '<path d="M76 69 q9 -8 17 -1 q-9 8 -17 1 z" fill="'+eyeCol+'"/>'+
+    '<path d="M114 69 q-9 -8 -17 -1 q9 8 17 1 z" fill="'+eyeCol+'"/>'+
+    '<ellipse cx="84.5" cy="68.5" rx="2" ry="5.6" fill="#0E1315"/>'+
+    '<ellipse cx="105.5" cy="68.5" rx="2" ry="5.6" fill="#0E1315"/>'+
+    '<circle cx="82.4" cy="65.8" r="1.5" fill="#fff" opacity=".95"/>'+
+    '<circle cx="103.4" cy="65.8" r="1.5" fill="#fff" opacity=".95"/>'+
+    '<path d="M74 71 q10 -12 20 -2M116 71 q-10 -12 -20 -2" stroke="'+deep+'" stroke-width="1.4" fill="none" opacity=".55"/></g>'+
+    '<path d="M74 62 q10 -7 20 -1M116 62 q-10 -7 -20 -1" stroke="'+deep+'" stroke-width="1.7" fill="none" opacity=".45" stroke-linecap="round"/>';
+
+ return '<svg viewBox="0 0 190 224" width="'+size+'" height="'+(size*224/190)+'" class="cvCat" aria-hidden="true">'+
+ '<defs>'+
+  '<linearGradient id="'+g+'b" x1=".12" y1="0" x2=".92" y2="1">'+
+   '<stop offset="0" stop-color="'+soft+'"/><stop offset=".38" stop-color="'+P.lit+'"/>'+
+   '<stop offset=".72" stop-color="'+P.mid+'"/><stop offset="1" stop-color="'+P.dark+'"/></linearGradient>'+
+  '<linearGradient id="'+g+'h" x1=".18" y1="0" x2=".88" y2="1">'+
+   '<stop offset="0" stop-color="'+soft+'"/><stop offset=".45" stop-color="'+P.lit+'"/>'+
+   '<stop offset=".8" stop-color="'+P.mid+'"/><stop offset="1" stop-color="'+P.dark+'"/></linearGradient>'+
+  '<linearGradient id="'+g+'t" x1="0" y1="0" x2="1" y2=".4">'+
+   '<stop offset="0" stop-color="'+P.dark+'"/><stop offset=".6" stop-color="'+P.mid+'"/>'+
+   '<stop offset="1" stop-color="'+P.lit+'"/></linearGradient>'+
+  '<radialGradient id="'+g+'s" cx=".5" cy=".5" r=".5">'+
+   '<stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+
+  '<filter id="'+g+'f" x="-14%" y="-14%" width="128%" height="128%">'+
+   '<feTurbulence type="fractalNoise" baseFrequency="0.055 0.09" numOctaves="3" seed="'+sd+'" result="n"/>'+
+   '<feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>'+
+  '<filter id="'+g+'soft"><feGaussianBlur stdDeviation="3"/></filter></defs>'+
+ '<ellipse cx="98" cy="210" rx="72" ry="13" fill="url(#'+g+'s)"/>'+
+ '<g filter="url(#'+g+'f)">'+
+  '<ellipse cx="133" cy="163" rx="33" ry="40" fill="'+P.mid+'"/>'+
+  fur(133,163,33,40,-.5,1.9,38,4.5,P.mid,1.3,.5,sd+1,1)+
+  '<path d="M95 54 q26 7 36 44 q14 42 12 76 q-1 12 -16 12 l-73 0 q-15 0 -15 -14 q-2 -44 11 -78 q12 -34 45 -40 z" fill="url(#'+g+'b)"/>'+
+  fur(96,140,52,64,.6,2.6,52,5,P.mid,1.3,.55,sd+2,1)+
+  fur(96,140,50,62,2.7,4.1,30,4.5,P.dark,1.3,.4,sd+3,1)+
+  '<path d="M92 88 q-16 14 -18 46 q-2 26 3 46 l32 0 q7 -46 -1 -70 q-6 -18 -16 -22 z" fill="'+soft+'" opacity=".22"/>'+
+  fur(93,132,26,48,1.3,2.9,30,7,soft,1.1,.2,sd+4,-1)+
+  fur(112,140,30,50,-.3,1.2,24,8,P.dark,1.1,.18,sd+5,-1)+
+  marks+
+  '<ellipse cx="95" cy="102" rx="30" ry="9" fill="'+deep+'" opacity=".17" filter="url(#'+g+'soft)"/>'+
+  '<path d="M72 150 q-8 22 -6 40 q3 6 14 6 q9 0 11 -6 q-2 -22 -3 -42 z" fill="'+P.mid+'"/>'+
+  '<path d="M100 152 q-7 21 -5 38 q3 6 14 6 q9 0 11 -6 q-2 -21 -3 -40 z" fill="'+P.lit+'" opacity=".26"/>'+
+  '<path d="M95 156 q-3 19 -1 36" stroke="'+P.dark+'" stroke-width="2.2" fill="none" opacity=".38" stroke-linecap="round"/>'+
+  '<ellipse cx="80" cy="194" rx="12.5" ry="7" fill="'+P.lit+'"/><ellipse cx="110" cy="194" rx="12.5" ry="7" fill="'+P.lit+'"/>'+
+  fur(80,194,12.5,7,3.2,6.2,14,3,P.lit,1,.5,sd+13,1)+fur(110,194,12.5,7,3.2,6.2,14,3,P.lit,1,.5,sd+14,1)+
+  '<path d="M76 191 l0 5M84 191 l0 5M106 191 l0 5M114 191 l0 5" stroke="'+P.dark+'" stroke-width="1.2" opacity=".35" stroke-linecap="round"/>'+
+  '<path d="M144 168 C178 174 190 198 158 209 C126 219 86 212 60 201 C74 193 104 201 130 197 C154 193 158 182 144 168 Z" fill="url(#'+g+'t)"/>'+
+  fur(120,204,62,14,3.4,5.9,34,3.5,P.mid,1.2,.34,sd+6,-1)+
+  '<path d="M60 201 C86 212 126 219 158 209 q-6 4 -18 5 C104 218 74 209 60 201 Z" fill="'+deep+'" opacity=".4"/>'+
+  '<path d="M63 44 q-9 -25 -4 -37 q17 5 32 27 z" fill="'+P.mid+'"/>'+
+  '<path d="M127 44 q9 -25 4 -37 q-17 5 -32 27 z" fill="'+P.mid+'"/>'+
+  '<path d="M67 40 q-6 -18 -3 -26 q12 5 22 20 z" fill="#C08079" opacity=".8"/>'+
+  '<path d="M123 40 q6 -18 3 -26 q-12 5 -22 20 z" fill="#C08079" opacity=".8"/>'+
+  fur(70,30,10,16,1.7,3.3,12,4.5,soft,1,.45,sd+7,1)+
+  fur(120,30,10,16,-.2,1.4,12,4.5,soft,1,.45,sd+8,1)+
+  '<path d="M95 26 q31 0 35 30 q3 22 -7 34 q-10 12 -28 12 q-18 0 -28 -12 q-10 -12 -7 -34 q4 -30 35 -30 z" fill="url(#'+g+'h)"/>'+
+  fur(95,60,37,35,2.6,3.9,30,3.6,P.lit,1.1,.42,sd+9,1)+
+  fur(95,60,37,35,4.0,5.5,30,3.6,P.mid,1.1,.4,sd+10,1)+
+  fur(95,62,34,32,.35,1.05,16,5,P.mid,1.1,.38,sd+11,1)+
+  fur(95,62,34,32,2.05,2.85,16,5,P.mid,1.1,.38,sd+12,1)+
+  eyes+
+  '<ellipse cx="87" cy="90" rx="10.5" ry="7.5" fill="'+soft+'" opacity=".45"/>'+
+  '<ellipse cx="103" cy="90" rx="10.5" ry="7.5" fill="'+soft+'" opacity=".45"/>'+
+  '<path d="M90 82 l10 0 l-5 6 z" fill="#C8736C"/>'+
+  '<path d="M95 88 l0 4" stroke="'+deep+'" stroke-width="1.5" stroke-linecap="round"/>'+
+  '<path d="M95 92 q-5 5 -9 1M95 92 q5 5 9 1" stroke="'+deep+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>'+
+ '</g>'+
+ '<path d="M76 88 q-21 -6 -31 -3M76 93 q-21 3 -29 9M114 88 q21 -6 31 -3M114 93 q21 3 29 9" stroke="'+rim+
+  '" stroke-width="1.1" opacity=".4" fill="none" stroke-linecap="round"/>'+
+ '<path d="M112 32 q17 8 20 27" stroke="'+rim+'" stroke-width="2.2" fill="none" opacity=".3" stroke-linecap="round"/>'+
+ '<path d="M128 64 q12 22 15 44" stroke="'+rim+'" stroke-width="2" fill="none" opacity=".16" stroke-linecap="round"/>'+
+ '</svg>';
+}
+
+function catSil(size,flip,col){
+ col=col||"#080D0C";
+ return '<svg viewBox="0 0 120 100" width="'+size+'" height="'+(size*100/120)+'" aria-hidden="true"'+
+  (flip?' style="transform:scaleX(-1)"':'')+'>'+
+  '<path d="M40 22 q-6 -16 -2 -20 q10 4 16 14 q8 -3 16 0 q6 -10 16 -14 q4 4 -2 20 q10 8 10 24 '+
+  'q0 12 -6 20 q10 10 12 26 q1 8 -6 8 q-6 0 -7 -8 q-2 -12 -9 -18 l-30 0 q-8 6 -10 18 q-1 8 -7 8 '+
+  'q-7 0 -6 -8 q2 -16 12 -26 q-6 -8 -6 -20 q0 -16 15 -24 z" fill="'+col+'"/>'+
+  '<path d="M96 78 q18 -2 20 -18 q1 -10 -6 -14" stroke="'+col+'" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
+}
+
+function ico(name,size,col){
+ col=col||"#C8B98F";
+ var d={
+  mouse:'<ellipse cx="13" cy="15" rx="8" ry="6" fill="'+col+'"/><circle cx="20" cy="12" r="4.4" fill="'+col+'"/>'+
+    '<circle cx="19" cy="8" r="2.6" fill="'+col+'" opacity=".7"/><path d="M5 16 q-4 3 -1 6" stroke="'+col+'" stroke-width="1.6" fill="none"/>',
+  bird:'<path d="M4 16 q6 -9 15 -8 q6 1 8 5 q-5 1 -7 4 q-6 6 -16 -1 z" fill="'+col+'"/><circle cx="20" cy="12" r="1.2" fill="#12181D"/>'+
+    '<path d="M10 15 q4 5 10 4" stroke="'+col+'" stroke-width="1.4" fill="none" opacity=".6"/>',
+  fish:'<path d="M4 12 q8 -7 16 0 q-8 7 -16 0 z" fill="'+col+'"/><path d="M20 12 l5 -4 l0 8 z" fill="'+col+'"/>'+
+    '<circle cx="9" cy="11" r="1.1" fill="#12181D"/>',
+  rabbit:'<ellipse cx="12" cy="16" rx="8" ry="6" fill="'+col+'"/><circle cx="20" cy="13" r="4" fill="'+col+'"/>'+
+    '<path d="M19 9 q-1 -7 2 -8 q2 2 1 8 z M22 9 q1 -7 4 -7 q1 3 -2 8 z" fill="'+col+'"/>',
+  paw:'<ellipse cx="12" cy="16" rx="6.4" ry="5.4" fill="'+col+'"/><ellipse cx="5.6" cy="9.4" rx="2.5" ry="3.2" fill="'+col+'"/>'+
+    '<ellipse cx="10" cy="6.6" rx="2.5" ry="3.4" fill="'+col+'"/><ellipse cx="14.6" cy="6.6" rx="2.5" ry="3.4" fill="'+col+'"/>'+
+    '<ellipse cx="18.6" cy="9.6" rx="2.5" ry="3.2" fill="'+col+'"/>',
+  moon:'<path d="M16 3 a9 9 0 1 0 0 18 a11 11 0 1 1 0 -18 z" fill="'+col+'"/>',
+  star:'<path d="M12 2 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1 z" fill="'+col+'"/>',
+  leaf:'<path d="M4 20 q2 -16 16 -17 q1 14 -16 17 z" fill="'+col+'"/><path d="M6 19 q7 -8 13 -11" stroke="#12181D" stroke-width="1" fill="none" opacity=".4"/>',
+  flame:'<path d="M12 2 q6 7 6 12 a6 6 0 0 1 -12 0 q0 -5 6 -12 z" fill="'+col+'"/>',
+  feather:'<path d="M18 4 q2 12 -12 16 q-4 -14 12 -16 z" fill="'+col+'"/><path d="M17 5 l-11 15" stroke="#12181D" stroke-width="1" opacity=".4"/>',
+  sun:'<circle cx="12" cy="12" r="5" fill="'+col+'"/><g stroke="'+col+'" stroke-width="1.8" stroke-linecap="round">'+
+    '<path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g>',
+  cloud:'<path d="M7 17 a4 4 0 0 1 0 -8 a5 5 0 0 1 10 -1 a4 4 0 0 1 0 9 z" fill="'+col+'"/>'+
+    '<path d="M8 20l-1 2M13 20l-1 2M18 20l-1 2" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"/>',
+  stone:'<path d="M4 18 q1 -9 8 -12 q9 2 8 12 z" fill="'+col+'"/>',
+  sound:'<path d="M3 9 h4 l5 -4 v14 l-5 -4 h-4 z" fill="'+col+'"/>'+
+    '<path d="M15 8 q3 4 0 8M18 5 q6 7 0 14" stroke="'+col+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
+  mute:'<path d="M3 9 h4 l5 -4 v14 l-5 -4 h-4 z" fill="'+col+'"/>'+
+    '<path d="M15 8 l7 8M22 8 l-7 8" stroke="'+col+'" stroke-width="1.9" stroke-linecap="round"/>'
+ }[name]||"";
+ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true">'+d+'</svg>';
+}
+var PREYKIND=["mouse","bird","fish","rabbit"];
+
+/* ---------------- landscape pieces ---------------- */
+function ridge(y,amp,step,fill,seed,op){
+ var d="M-10 210 L-10 "+y,x=-10,i=0;
+ while(x<=330){var h=y-rnd(seed,i)*amp;
+  d+=" Q"+(x+step/2)+" "+(h-amp*.4).toFixed(1)+" "+(x+step)+" "+h.toFixed(1);x+=step;i++}
+ return '<path d="'+d+' L330 210 Z" fill="'+fill+'"'+(op?' opacity="'+op+'"':'')+'/>';
+}
+function pineRow(y,h,fill,seed,op){
+ var d="",x=-10,i=0;
+ while(x<330){
+  var hh=h*(.65+rnd(seed,i)*.75),w=hh*.32,cx=x+w/2,k;
+  d+="M"+cx.toFixed(1)+" "+(y-hh).toFixed(1);
+  for(k=1;k<=5;k++){var f=k/5,yy=y-hh+hh*f,ww=w*f;
+   d+=" L"+(cx-ww*.55).toFixed(1)+" "+(yy-hh*.03).toFixed(1)+" L"+(cx-ww*.32).toFixed(1)+" "+(yy+hh*.04).toFixed(1)}
+  d+=" L"+(cx-w*.18).toFixed(1)+" "+y+" L"+(cx+w*.18).toFixed(1)+" "+y;
+  for(k=5;k>=1;k--){var f2=k/5,y2=y-hh+hh*f2,w2=w*f2;
+   d+=" L"+(cx+w2*.32).toFixed(1)+" "+(y2+hh*.04).toFixed(1)+" L"+(cx+w2*.55).toFixed(1)+" "+(y2-hh*.03).toFixed(1)}
+  d+=" Z ";
+  x+=w*(.62+rnd(seed,i+40)*.3);i++;
+ }
+ return '<path d="'+d+'" fill="'+fill+'"'+(op?' opacity="'+op+'"':'')+'/>';
+}
+function bareRow(y,h,fill,seed,op){
+ var d="",x=-6,i=0;
+ while(x<320){
+  var hh=h*(.7+rnd(seed,i)*.7);
+  d+='<path d="M'+x.toFixed(1)+' '+y+' q'+(rnd(seed,i+9)*8-4).toFixed(1)+' -'+(hh*.6).toFixed(1)+' '+
+   (rnd(seed,i+3)*10-5).toFixed(1)+' -'+hh.toFixed(1)+' m0 '+(hh*.45).toFixed(1)+
+   ' q-8 -6 -13 -10 m13 10 q9 -7 14 -12" stroke="'+fill+'" stroke-width="'+(1.6+rnd(seed,i)*1.6).toFixed(1)+
+   '" fill="none" stroke-linecap="round"/>';
+  x+=14+rnd(seed,i+21)*16;i++;
+ }
+ return '<g'+(op?' opacity="'+op+'"':'')+'>'+d+'</g>';
+}
+function grassRow(y,fill,seed,n,len){
+ var d="";
+ for(var i=0;i<n;i++){
+  var x=rnd(seed,i)*320-10,L=len*(.5+rnd(seed,i+50));
+  d+='M'+x.toFixed(1)+' '+(y+rnd(seed,i+80)*10).toFixed(1)+'q'+(rnd(seed,i+7)*7-3.5).toFixed(1)+
+   ' -'+(L/2).toFixed(1)+' '+(rnd(seed,i+11)*9-4.5).toFixed(1)+' -'+L.toFixed(1);
+ }
+ return '<path d="'+d+'" stroke="'+fill+'" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/>';
+}
+function speckle(y,h,fill,seed,n,op){
+ var d="";
+ for(var i=0;i<n;i++)d+='<circle cx="'+(rnd(seed,i)*320-10).toFixed(1)+'" cy="'+(y+rnd(seed,i+30)*h).toFixed(1)+
+  '" r="'+(.6+rnd(seed,i+60)*1.6).toFixed(1)+'"/>';
+ return '<g fill="'+fill+'" opacity="'+(op||.35)+'">'+d+'</g>';
+}
+function particles(seasonId,seed){
+ var s="",i;
+ if(seasonId==="leafbare"){
+  for(i=0;i<32;i++)s+='<circle class="cvSnow" cx="'+(rnd(seed,i)*310).toFixed(1)+'" cy="'+(rnd(seed,i+5)*200).toFixed(1)+
+   '" r="'+(.8+rnd(seed,i+9)*1.4).toFixed(1)+'" fill="#E8F1F4" style="animation-duration:'+
+   (7+rnd(seed,i+13)*9).toFixed(1)+'s;animation-delay:-'+(rnd(seed,i+17)*10).toFixed(1)+'s"/>';
+ } else if(seasonId==="leaffall"){
+  for(i=0;i<14;i++)s+='<ellipse class="cvLeafP" cx="'+(rnd(seed,i)*310).toFixed(1)+'" cy="'+(rnd(seed,i+5)*170).toFixed(1)+
+   '" rx="3.6" ry="1.9" fill="'+(i%3?"#B87A34":"#C9963E")+'" style="animation-duration:'+
+   (9+rnd(seed,i+13)*7).toFixed(1)+'s;animation-delay:-'+(rnd(seed,i+17)*12).toFixed(1)+'s"/>';
+ } else {
+  for(i=0;i<12;i++)s+='<circle class="cvFly" cx="'+(rnd(seed,i)*300+5).toFixed(1)+'" cy="'+(112+rnd(seed,i+5)*66).toFixed(1)+
+   '" r="1.5" fill="#EFD87A" style="animation-duration:'+(3.5+rnd(seed,i+13)*4).toFixed(1)+
+   's;animation-delay:-'+(rnd(seed,i+17)*6).toFixed(1)+'s"/>';
+ }
+ return '<g>'+s+'</g>';
+}
+
+function scene(artId,seasonIdx,h){
+ h=h||180;
+ if(ART.scene[artId])return artImg(ART.scene[artId],0,h,'scene');
+ var S=SEASONS[seasonIdx%4],g=uid(),sd=artId.length*13+seasonIdx*7+5;
+ var sky1=S.sky[0],sky2=S.sky[1],sky3=S.sky[2],leaf=S.leaf,leafD=S.leafDark,ground=S.ground;
+ var bare=S.id==="leafbare",haze=mix(sky1,"#FFFFFF",.12);
+ var far=mix(leafD,sky1,.62),midC=mix(leafD,sky1,.3),nearC=mix(leafD,"#000000",.35);
+ var mid="",extra="",water=false;
+
+ switch(artId){
+  case "rocks":
+   mid=(bare?bareRow(128,30,midC,sd):pineRow(128,34,midC,sd));
+   extra='<ellipse cx="64" cy="152" rx="60" ry="24" fill="#514C44"/><ellipse cx="64" cy="145" rx="52" ry="17" fill="#676156"/>'+
+    speckle(132,22,"#7B7466",sd+3,40,.4)+
+    '<ellipse cx="214" cy="158" rx="72" ry="26" fill="#48453B"/><ellipse cx="214" cy="151" rx="61" ry="18" fill="#5A564C"/>'+
+    '<ellipse cx="140" cy="166" rx="46" ry="15" fill="#6E695E"/>';break;
+  case "owl":
+   mid=(bare?bareRow(122,36,midC,sd):pineRow(122,40,midC,sd));
+   extra='<path d="M222 210 L222 50 q0 -19 22 -19 q23 0 23 21 L267 210 Z" fill="#1F1A16"/>'+
+    '<path d="M232 74 q-22 -19 -46 -11M262 58 q19 -15 38 -9" stroke="#1F1A16" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+    '<path d="M228 90 q6 40 2 100M244 60 q-4 60 0 140M258 84 q4 50 2 110" stroke="#2B241D" stroke-width="1.4" opacity=".7" fill="none"/>'+
+    '<ellipse cx="244" cy="86" rx="13" ry="17" fill="#060A0A"/>'+
+    '<circle class="cvBlinkA" cx="239" cy="82" r="3.2" fill="#F2C452"/>'+
+    '<circle class="cvBlinkA" cx="249" cy="82" r="3.2" fill="#F2C452"/>';break;
+  case "thorn":
+   mid=(bare?bareRow(120,28,midC,sd):pineRow(120,30,midC,sd));
+   extra='<path d="M-10 180 q40 -48 92 -35 q52 13 92 -8 q40 -21 92 5 L330 210 L-10 210 Z" fill="#251F16"/>'+
+    '<path d="M8 172 q32 -28 64 -19M94 158 q36 13 76 -6M188 154 q34 -15 68 6M40 186 q40 -20 84 -14" stroke="#4A3F2A" stroke-width="1.8" fill="none" opacity=".85"/>'+
+    speckle(160,44,"#5C4E33",sd+4,26,.5);break;
+  case "ridge":
+   mid=ridge(110,26,58,far,sd)+ridge(130,20,44,midC,sd+2);
+   extra=(bare?bareRow(168,26,nearC,sd+5):pineRow(168,26,nearC,sd+5))+
+    '<path d="M-10 186 q80 -14 160 -6 q80 8 180 -4 L330 210 L-10 210 Z" fill="'+ground+'"/>';break;
+  case "reeds":water=true;
+   mid=ridge(114,14,72,far,sd);
+   extra='<path d="'+(function(){var s="";for(var i=0;i<30;i++){var x=i*11+3,t=110+rnd(sd,i)*54;
+     s+='M'+x+' 210q'+(rnd(sd,i+9)*14-7).toFixed(1)+' -'+(t/2).toFixed(0)+' '+
+      (rnd(sd,i+3)*10-5).toFixed(1)+' -'+t.toFixed(0)}return s})()+
+    '" stroke="'+leaf+'" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".92"/>'+
+    '<g fill="'+mix(leaf,"#000000",.35)+'" opacity=".85">'+
+    (function(){var s="";for(var i=0;i<9;i++){s+='<ellipse cx="'+(i*34+12)+'" cy="'+(118+rnd(sd,i+2)*30).toFixed(0)+
+     '" rx="2.6" ry="7"/>'}return s})()+'</g>';break;
+  case "steps":water=true;
+   mid=ridge(110,16,66,far,sd);
+   extra=(function(){var s="";for(var i=0;i<8;i++){var x=18+i*36,y=152+rnd(sd,i)*12;
+    s+='<ellipse cx="'+x+'" cy="'+y.toFixed(1)+'" rx="17" ry="8" fill="#4E4A42"/>'+
+       '<ellipse cx="'+x+'" cy="'+(y-3).toFixed(1)+'" rx="15" ry="6" fill="#6A6457"/>'+
+       '<ellipse cx="'+(x-4)+'" cy="'+(y-5).toFixed(1)+'" rx="8" ry="3" fill="#7E7768" opacity=".7"/>'}return s})();break;
+  case "heron":water=true;
+   mid=(bare?bareRow(114,24,midC,sd):pineRow(114,26,midC,sd));
+   extra='<path d="M186 162 l0 -28 q0 -9 9 -9 q4 -13 13 -13 q6 7 2 15 q7 4 7 13 l-3 22 z" fill="#0A1013"/>'+
+    '<path d="M209 128 l13 -3 l-12 6 z" fill="#C9B27A"/>'+
+    '<path d="M188 162 q-2 20 -2 30" stroke="#0A1013" stroke-width="2.4"/>';break;
+  case "drowned":water=true;
+   mid=ridge(112,12,80,far,sd);
+   extra='<path d="M150 176 L145 92 q-2 -13 8 -13 q11 0 9 15 l-5 82 z" fill="#272621"/>'+
+    '<path d="M152 110 q-26 -15 -42 -9M154 96 q23 -17 44 -9M150 128 q-18 -8 -30 -6" stroke="#272621" stroke-width="4.5" fill="none" stroke-linecap="round"/>';break;
+  case "fog":
+   mid=pineRow(120,30,mix(midC,haze,.4),sd,.85);
+   extra='<ellipse class="cvMist" cx="80" cy="142" rx="130" ry="26" fill="#9DB2AE" opacity=".5"/>'+
+    '<ellipse class="cvMist2" cx="230" cy="156" rx="140" ry="24" fill="#94AAA6" opacity=".45"/>'+
+    '<ellipse class="cvMist" cx="150" cy="126" rx="160" ry="18" fill="#A9BCB8" opacity=".38" style="animation-delay:-8s"/>';break;
+  case "heath":
+   mid=ridge(120,24,74,far,sd);
+   extra='<path d="M-10 156 q80 -22 152 -6 q70 16 172 -6 L330 210 L-10 210 Z" fill="'+ground+'"/>'+
+    grassRow(160,mix(ground,"#000000",.25),sd+2,60,16)+
+    '<g fill="#8A5794" opacity=".85">'+(function(){var s="";for(var i=0;i<40;i++){
+     s+='<circle cx="'+(rnd(sd,i)*320-5).toFixed(1)+'" cy="'+(154+rnd(sd,i+40)*48).toFixed(1)+
+      '" r="'+(1.4+rnd(sd,i+80)*1.5).toFixed(1)+'"/>'}return s})()+'</g>';break;
+  case "windless":
+   mid=ridge(106,32,90,far,sd);
+   extra='<path d="M-10 210 q62 -70 162 -63 q102 7 182 63 z" fill="'+ground+'"/>'+
+    grassRow(168,mix(ground,"#000000",.3),sd+4,40,12);break;
+  case "warren":
+   mid=ridge(122,18,66,far,sd);
+   extra='<path d="M-10 158 q90 -18 172 -4 q60 10 172 -8 L330 210 L-10 210 Z" fill="'+ground+'"/>'+
+    grassRow(166,mix(ground,"#000000",.28),sd+3,44,13)+
+    '<g fill="#101815">'+(function(){var s="";for(var i=0;i<6;i++){
+     s+='<ellipse cx="'+(26+i*48)+'" cy="'+(174+rnd(sd,i)*14).toFixed(0)+'" rx="'+(9+rnd(sd,i+3)*7).toFixed(1)+'" ry="6"/>'}return s})()+'</g>';break;
+  case "stone":
+   mid=ridge(118,22,80,far,sd);
+   extra='<path d="M-10 162 q90 -16 172 -2 q60 8 172 -8 L330 210 L-10 210 Z" fill="'+ground+'"/>'+
+    '<path d="M134 176 L128 74 q0 -11 13 -11 q15 0 14 13 l-9 100 z" fill="#524E44"/>'+
+    '<path d="M140 78 q6 44 4 94M147 80 q3 40 2 88" stroke="#6B665A" stroke-width="2.4" fill="none" opacity=".75"/>'+
+    grassRow(172,mix(ground,"#000000",.3),sd+6,34,12);break;
+  case "view":
+   mid=ridge(88,24,72,mix(far,haze,.45),sd,.9)+ridge(112,22,58,far,sd+2)+ridge(140,18,50,midC,sd+4);
+   extra='<path d="M-10 178 q80 -12 160 -4 q80 8 180 -6 L330 210 L-10 210 Z" fill="'+ground+'"/>';break;
+  case "scree":
+   mid=ridge(92,38,84,mix("#2A3A44",haze,.35),sd,.95);
+   extra='<path d="M-10 210 L58 116 L152 210 Z" fill="#2C3840"/><path d="M108 210 L202 104 L306 210 Z" fill="#243038"/>'+
+    speckle(150,58,"#455158",sd+7,70,.55)+
+    '<g fill="#3B4750">'+(function(){var s="";for(var i=0;i<18;i++){
+     s+='<ellipse cx="'+(rnd(sd,i)*320).toFixed(1)+'" cy="'+(168+rnd(sd,i+20)*36).toFixed(1)+
+      '" rx="'+(3+rnd(sd,i+9)*5).toFixed(1)+'" ry="'+(2+rnd(sd,i+13)*3).toFixed(1)+'"/>'}return s})()+'</g>';break;
+  case "cathedral":
+   mid=pineRow(92,56,mix(far,haze,.3),sd,.9);
+   extra=(function(){var s="";for(var i=0;i<7;i++){var x=10+i*44,w=9+rnd(sd,i)*6;
+    s+='<path d="M'+x+' 210 L'+(x-w*.55).toFixed(1)+' 34 L'+(x+w*.5).toFixed(1)+' 34 L'+(x+w*.6).toFixed(1)+
+      ' 210 Z" fill="'+mix("#1A2422","#000000",i%2?.15:0)+'"/>'+
+      '<path d="M'+(x-2)+' 120 q10 -16 22 -22M'+(x+2)+' 88 q-12 -14 -24 -18" stroke="#1A2422" stroke-width="3" fill="none" stroke-linecap="round"/>'}return s})()+
+    '<g opacity=".13"><path d="M62 24 L100 210 L44 210 Z" fill="#F7EFCE"/>'+
+    '<path d="M190 24 L222 210 L166 210 Z" fill="#F7EFCE"/></g>'+
+    '<path d="M-10 194 q90 -10 170 -2 q70 8 170 -6 L330 210 L-10 210 Z" fill="'+ground+'"/>';break;
+  case "ledge":
+   mid=ridge(86,32,90,mix("#22303A",haze,.4),sd,.95)+ridge(112,24,70,"#1D2A32",sd+3);
+   extra='<path d="M-10 172 q70 -16 132 -8 l4 46 l-146 0 z" fill="#2A353C"/>'+
+    '<path d="M126 164 q12 26 -6 44 l-130 0 l0 -34 z" fill="#36434A"/>'+
+    speckle(176,30,"#48555C",sd+9,34,.5);break;
+  case "snowmelt":
+   mid=ridge(90,34,86,mix("#22303A",haze,.4),sd,.95);
+   extra='<path d="M-10 210 L-10 112 q72 -36 162 -32 q92 4 182 36 L330 210 Z" fill="#1F2A31"/>'+
+    '<ellipse cx="150" cy="152" rx="54" ry="32" fill="#070C0F"/>'+
+    '<path d="M150 180 q-30 12 -62 24M150 180 q30 12 60 24" stroke="#7FB9C4" stroke-width="3.5" fill="none" opacity=".5"/>'+
+    '<g fill="#9FD4DE" opacity=".5">'+(function(){var s="";for(var i=0;i<14;i++){
+     s+='<circle cx="'+(120+rnd(sd,i)*60).toFixed(1)+'" cy="'+(184+rnd(sd,i+4)*22).toFixed(1)+'" r="1.3"/>'}return s})()+'</g>';break;
+  case "silent":
+   mid=pineRow(112,44,mix(far,haze,.25),sd,.9);
+   extra=pineRow(158,32,nearC,sd+5)+
+    '<path d="M-10 196 q90 -8 170 -2 q70 6 170 -4 L330 210 L-10 210 Z" fill="'+ground+'"/>';break;
+  case "four":
+   mid=ridge(124,18,70,far,sd);
+   extra='<path d="M36 196 L36 98M112 196 L112 90M198 196 L198 90M272 196 L272 100" stroke="#1E1A14" stroke-width="12" stroke-linecap="round"/>'+
+    '<path d="M36 124 q-16 -12 -26 -14M112 116 q18 -14 32 -14M198 116 q-18 -14 -32 -14M272 126 q16 -12 26 -14" stroke="#1E1A14" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<ellipse cx="36" cy="88" rx="36" ry="24" fill="'+leafD+'"/>'+
+    '<ellipse cx="112" cy="74" rx="46" ry="29" fill="'+leaf+'" opacity=".82"/>'+
+    '<ellipse cx="198" cy="80" rx="40" ry="25" fill="'+leaf+'" opacity=".74"/>'+
+    '<ellipse cx="272" cy="90" rx="36" ry="24" fill="'+leafD+'"/>'+
+    '<path d="M-10 190 q90 -10 170 -2 q70 8 170 -4 L330 210 L-10 210 Z" fill="'+ground+'"/>'+
+    [0,1,2,3].map(function(i){
+     return '<g transform="translate('+(46+i*62)+',150) scale(0.46)">'+catSil(58,i%2===1)+'</g>'}).join("");break;
+  case "moon":
+   mid="";
+   extra='<path d="M-10 210 L-10 86 q62 -48 162 -48 q102 0 182 48 L330 210 Z" fill="#0E181C"/>'+
+    '<ellipse cx="150" cy="146" rx="68" ry="44" fill="#04090B"/>'+
+    '<ellipse cx="150" cy="142" rx="36" ry="32" fill="#9FE0EA" opacity=".1"/>'+
+    '<path d="M150 112 l11 28 l-11 32 l-11 -32 z" fill="#A9E6F0"/>'+
+    '<g fill="#8FD4E0" opacity=".55">'+(function(){var s="";for(var i=0;i<10;i++){
+     s+='<circle cx="'+(112+rnd(sd,i)*76).toFixed(1)+'" cy="'+(126+rnd(sd,i+3)*46).toFixed(1)+
+      '" r="'+(.8+rnd(sd,i+7)).toFixed(1)+'"/>'}return s})()+'</g>';break;
+  default:
+   mid=(bare?bareRow(118,34,midC,sd):pineRow(118,36,midC,sd));
+   extra='<path d="M-10 180 q60 -32 152 -24 q92 8 190 24 L330 210 L-10 210 Z" fill="'+ground+'"/>'+
+    grassRow(178,mix(ground,"#000000",.3),sd+2,46,15)+
+    '<path d="M20 202 q-13 -22 -4 -38M40 204 q-7 -24 6 -38M276 202 q13 -22 4 -38M256 204 q7 -24 -6 -38" stroke="'+leaf+
+    '" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>';
+ }
+
+ var waterLayer=water
+  ? '<path d="M-10 210 L-10 152 q80 -12 162 -4 q82 8 182 -4 L330 210 Z" fill="'+mix("#1B3D48",sky1,.25)+'"/>'+
+    '<ellipse cx="242" cy="176" rx="30" ry="26" fill="#F6EDCE" opacity=".1"/>'+
+    '<path d="M12 172 q26 -5 52 -1M108 184 q30 -5 60 -1M204 170 q28 -5 56 -1M58 196 q34 -5 68 -1M150 200 q30 -4 58 -1" '+
+    'stroke="#93CCD6" stroke-width="1.7" opacity=".38" fill="none"/>' : '';
+
+ return '<svg class="scene" viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" style="height:'+h+'px" aria-hidden="true">'+
+  '<defs><linearGradient id="'+g+'sky" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+sky3+'"/><stop offset=".42" stop-color="'+sky1+'"/>'+
+   '<stop offset=".78" stop-color="'+sky2+'"/><stop offset="1" stop-color="'+mix(sky2,"#000000",.4)+'"/></linearGradient>'+
+  '<radialGradient id="'+g+'halo" cx=".5" cy=".5" r=".5">'+
+   '<stop offset="0" stop-color="#F7EFCE" stop-opacity=".55"/><stop offset=".55" stop-color="#F7EFCE" stop-opacity=".12"/>'+
+   '<stop offset="1" stop-color="#F7EFCE" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="'+g+'glow" cx=".5" cy="1" r=".7">'+
+   '<stop offset="0" stop-color="'+S.glow+'" stop-opacity=".2"/><stop offset="1" stop-color="'+S.glow+'" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="'+g+'vig" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="#04080A" stop-opacity=".6"/><stop offset="1" stop-color="#04080A" stop-opacity="0"/></linearGradient>'+
+  '<filter id="'+g+'blur"><feGaussianBlur stdDeviation="2.4"/></filter>'+
+  '<filter id="'+g+'grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="'+sd+
+   '"/><feColorMatrix type="saturate" values="0"/></filter></defs>'+
+  '<rect width="300" height="200" fill="url(#'+g+'sky)"/>'+
+  '<g fill="#F2EDDC">'+(function(){var s="";for(var i=0;i<26;i++){
+    s+='<circle class="cvStar" cx="'+(rnd(sd,i)*300).toFixed(1)+'" cy="'+(rnd(sd,i+30)*100).toFixed(1)+
+     '" r="'+(.5+rnd(sd,i+60)*.9).toFixed(1)+'" style="animation-delay:-'+(rnd(sd,i+90)*5).toFixed(1)+'s"/>'}return s})()+'</g>'+
+  '<circle cx="242" cy="42" r="54" fill="url(#'+g+'halo)"/>'+
+  '<circle cx="242" cy="42" r="17" fill="#F7EFCE"/>'+
+  '<g fill="#E2D6AE" opacity=".5"><circle cx="237" cy="37" r="3.4"/><circle cx="247" cy="46" r="2.6"/><circle cx="245" cy="34" r="1.7"/></g>'+
+  '<rect width="300" height="200" fill="url(#'+g+'glow)"/>'+
+  '<g filter="url(#'+g+'blur)" opacity=".8">'+ridge(102,18,92,mix(far,haze,.5),sd+11)+'</g>'+
+  mid+waterLayer+extra+particles(S.id,sd)+
+  '<rect width="300" height="200" filter="url(#'+g+'grain)" opacity=".055"/>'+
+  '<rect width="300" height="60" fill="url(#'+g+'vig)"/>'+
+  '<rect y="150" width="300" height="50" fill="#050B0A" opacity=".25"/>'+
+  '</svg>';
+}
+/* ---------------- tiered content ---------------- */
+function tierOf(n){return n<12?1:n<30?2:3}
+function bank(b,t){var o=[];for(var i=1;i<=t;i++)if(b[i])o=o.concat(b[i]);return o}
+
+var B_STRETCH={
+ 1:["Moonlight","River","Shadow","Silver","Fox","Night","Willow","Mist","Snow","Raven","Moss","Fern"],
+ 2:["Moonflower","Riverstone","Shadowfern","Silverpelt","Foxglove","Nightbreeze","Willowbark","Mistfall",
+    "Snowmelt","Ravensong","Morningfrost","Larkspur","Sunfall","Leafshade","Whisperwind","Nettlebed"],
+ 3:["Long shadows on the water","Something moving in the ferns","Nine warriors under one moon",
+    "Rain running off the leaves","My mother was a river cat","Frost on every blade of grass",
+    "Watch where the wind is coming from","Nobody has walked here since leaf-bare"]};
+var B_GENTLE={
+ 1:["Owl","Ember","Ivy","Amber","Echo","Acorn","Otter","Elm","Adder","Ash","Oak","Ice"],
+ 2:["Autumn","Elderberry","Applewood","Eagleclaw","Ivyheart","Emberfall","Otterpaw","Ashfeather",
+    "Aspen","Islandstone","Amberleaf","Underbrush"],
+ 3:["Every cat here knows me","Owls hunt the edge of the field","Under the roots is a good place to hide",
+    "Ask him where he was last night","After the storm the river changed",
+    "Everything smells different up here","In the end I told her the truth"]};
+var B_LIGHT={
+ 1:["Bramble","Pebble","Badger","Dapple","Talon","Poppy","Beetle","Kestrel","Berry","Puddle","Tiger","Dawn"],
+ 2:["Pinecone","Duskfur","Grasspelt","Birchbark","Brackenclaw","Petalfall","Boulderpath","Thundercloud",
+    "Goldenpaw","Deadfall","Cloudberry","Timberfall"],
+ 3:["Bad tempers before a big storm","Two badgers dug under the barrier",
+    "Pick the path with the deepest cover","Kits count better than they climb",
+    "Down by the pool the ground gets soft","Ten pawsteps back, then turn around",
+    "Broken branches all the way to the border"]};
+var B_BOUNCE={
+ 1:["Brackenpaw","Duskfur","Goldenclaw","Pinecone","Thistlepelt","Mousefur"],
+ 2:["Bramblestar","Featherwhisker","Dapplenose","Tumblekit","Splashwhisker","Cinderfall"],
+ 3:["Can I come on the patrol?","Where were you last night?","That was not my fault.",
+    "Tell me what you saw.","Please pass me the water."]};
+var B_SENT={
+ 1:["The clan gathered|at moonrise|beneath the oak.",
+    "I stalked the vole|through long grass|without a sound.",
+    "My mentor says|a warrior waits|before the leap.",
+    "Snow fell all night|and covered|every path home.",
+    "A hawk circled|above the moor|while we hid."],
+ 2:["The river ran fast|after the storm|so we crossed|at the stepping stones.",
+    "Three kits slipped out|past the thorn wall|and nobody|noticed them go.",
+    "We found a strange scent|near the border|and followed it|all the way uphill.",
+    "She told me to wait|beside the fallen oak|until the moon|came over the ridge.",
+    "The elders were talking|about a winter|so cold|the river stopped moving."],
+ 3:["When the wind turned|we lost the scent completely|and had to walk|the whole border again|before sunhigh.",
+    "My mentor said the best hunters|are the ones who can stay still|for longer than the prey can|which sounds easy|until you try it.",
+    "The leader stood on the rock|and told four clans|that the twolegs were coming|and that nobody|was going to panic.",
+    "I remember every word she said|on the night of the flood|even though I was small|and half asleep|in the elders' den."]};
+var B_SLOW={
+ 1:["I crossed the stream at the stones.","We found fresh scent by the oak.","The wind carried our scent away."],
+ 2:["Two foxes were sleeping under the bramble wall.","She told me to wait until the moon came up.",
+    "Nobody had walked that path since the last snow."],
+ 3:["The whole patrol stopped because the youngest cat heard something moving.",
+    "If you want to cross the moor at night you follow the standing stones.",
+    "My mentor made me repeat the border markers until I could do it backwards."]};
+var B_LAND={
+ 1:[["The scent near the border was a","badger"],["I hid the fat vole under the fallen","log"],
+    ["The kits followed me all the way to the","stream"],["The thing that scared me was the","owl"]],
+ 2:[["My favourite place in the whole territory is Sunning","Rocks"],
+    ["We crossed the moor and got back before","dawn"],
+    ["The only cat who believed me was my","mentor"],
+    ["Everything I know about swimming I learned from","Mistclan"]],
+ 3:[["The reason we lost the trail is that the wind changed direction just after","sunhigh"],
+    ["What the elders never tell you is how quiet the forest gets before a","storm"],
+    ["If you ever get lost out there the thing you follow home is the","river"],
+    ["The one rule at a Gathering, the one nobody breaks, is that nobody","fights"]]};
+var B_STONES={
+ 1:["A hunt that went wrong.","How you got out of bed this morning.","A game you played this week.",
+    "How to catch a mouse, step by step.","The last time you got in trouble."],
+ 2:["How you'd cross a river without swimming.","The best thing that happened today.",
+    "A time you were completely wrong about something.","How a kit should climb down from a tree.",
+    "Something you built, made or fixed."],
+ 3:["A time you had to explain something to someone who didn't get it.",
+    "The most annoying thing that happened this week, from start to finish.",
+    "How you'd teach a younger cat to do something you're good at.",
+    "A story someone told you that you still remember.",
+    "Something that changed your mind."]};
+var B_AGAIN={
+ 1:[{say:"There's a fox near the border.",twist:"Say it again without the word \u201cfox\u201d."},
+    {say:"He took it.",twist:"Say it again, but name who \u201che\u201d is."},
+    {say:"It's over there.",twist:"Say where, without pointing."},
+    {say:"I'm hungry.",twist:"Say it in more words, so a kit knows exactly what you want."}],
+ 2:[{say:"Meet me at the big oak.",twist:"Say it so a cat who's never been there could find it."},
+    {say:"That was scary.",twist:"Say what actually happened instead of how it felt."},
+    {say:"She won.",twist:"Say who she is and what she won."},
+    {say:"We can't go that way.",twist:"Say why, in one clear sentence."}],
+ 3:[{say:"It didn't work.",twist:"Say what you tried, and where it went wrong."},
+    {say:"They're being unfair.",twist:"Say exactly what happened, with no opinion in it."},
+    {say:"You had to be there.",twist:"Now make them see it \u2014 no shortcuts."},
+    {say:"I already told you.",twist:"Say it a completely new way, as if for the first time."}]};
+var B_TELL={
+ 1:["Tell the clan about a cave nobody else has found.",
+    "Describe your favourite hunting spot in the territory.",
+    "You caught the biggest fish in the river. How?",
+    "A kit asks what being brave means. What do you say?",
+    "Describe the best thing you ate this week like it was prey you caught."],
+ 2:["Who would you want beside you on a dangerous patrol, and why?",
+    "If you were leader tomorrow, what's the first thing you'd change?",
+    "Describe a storm rolling in over the moor.",
+    "Tell about the loudest, busiest place in your territory.",
+    "What does your den look like inside?",
+    "Describe a cat everyone in the clan is a bit afraid of."],
+ 3:["Explain to another clan why yours does things the way it does.",
+    "Tell the story of the worst night you've ever had, and how it ended.",
+    "Teach a kit something complicated, out loud, so they'd actually get it.",
+    "Argue that apprentices should be allowed at Gatherings.",
+    "Describe the territory to a cat who has never seen it and never will."]};
+var B_REED={1:[3,3,4],2:[4,5,5],3:[6,7,8]};
+var B_HEATHER={
+ 1:[["mouse","vole","sparrow","frog"],["moss","fern","bramble","reed"],["dawn","sunhigh","dusk","moonrise"]],
+ 2:[["the fallen oak","the stepping stones","the thorn wall","the owl tree"],
+    ["a hawk overhead","a fox on the border","rain coming in","the wind turning"],
+    ["stretch it","start it soft","pause between","land the ending"]],
+ 3:[["cross the stream","climb the far bank","check for scent","get back before dark"],
+    ["who was there","what they said","what I did","what happened after"],
+    ["the river clan swims","the moor clan runs","the mountain clan climbs","and we wait"]]};
+var B_GORGE={
+ 1:["Over here!","I found it!","Wait for me!","This way!"],
+ 2:["The border is clear!","We're coming back now!","Bring the others!","There's fresh scent here!"],
+ 3:["Tell the leader we found tracks by the river!","Everyone come back to camp before the rain starts!",
+    "The path is blocked \u2014 go round by the standing stone!"]};
+
+/* ---------------- story arc ---------------- */
+var STORY=[
+ "You wake before anyone else. The camp smells of wet moss and someone is already sharpening claws on bark.",
+ "An elder watches you train and says nothing. That, apparently, is a good sign.",
+ "A patrol comes back short one cat. He turns up at moonrise with no explanation and a torn ear.",
+ "You are given your first proper piece of prey to carry. You drop it twice.",
+ "Something has been digging under the thorn wall. The deputy tells everyone not to worry about it.",
+ "You are sent to fetch moss and come back with a story instead. Nobody minds.",
+ "The leader learns your name. She uses it in front of the whole clan.",
+ "A cold wind arrives early this year. The elders say it means nothing. They say it twice.",
+ "Two apprentices fight over a nest. You are asked to explain what happened, and you do it well.",
+ "You find a strange scent by the water and follow it further than you should have.",
+ "The scent belonged to a cat from another clan. She was lost, and she was young, and she was frightened.",
+ "You walk her back to the border yourself. Her clanmates stare at you the whole way.",
+ "Word gets around. The deputy tells you that talking is a kind of fighting you happen to be good at.",
+ "You are given your warrior vigil. A whole night, alone, silent. It is longer than you thought.",
+ "In the morning your clan says your new name out loud, all together, and you feel it in your chest.",
+ "The river clan sends a message. They would like to meet. They would like you to come.",
+ "You cross into Mistclan country. Everything is wetter, slower and stranger than home.",
+ "A river cat shows you how to hold a sound for as long as a heron holds still.",
+ "You are terrible at swimming. You are told this often, and kindly.",
+ "A kit falls in the shallows and you get to her first. Nobody mentions the swimming again.",
+ "You return home with a heron feather and a way of talking that nobody in your clan has heard.",
+ "Leaf-bare comes hard. The pile runs low and voices in camp get short and sharp.",
+ "You keep the elders company through the worst nights. They talk. You mostly listen.",
+ "One of them tells you she stuttered as a kit. She was deputy for nine seasons afterwards.",
+ "The thaw comes. Everyone pretends they were never worried.",
+ "Thornclan runners are seen on the ridge. They move like nothing you have ever watched.",
+ "A moor cat challenges you to say four things in one breath. You manage two.",
+ "By the end of the day you manage four, and she stops laughing at you.",
+ "You learn that speed is not the same as being understood, and say so out loud, and she agrees.",
+ "You come home over the high moor with heather stuck in your fur and a new trick in your mouth.",
+ "The clans start sending questions to you specifically. This is new and slightly alarming.",
+ "A quarrel at the border nearly turns into a fight. You talk for a long time. It does not.",
+ "The deputy stands down. Everyone looks at you, and then quickly at something else.",
+ "You climb to Ashclan country, where the pines are so tall the wind sounds like water.",
+ "The mountain cats speak quietly and expect to be heard across a gorge. You practise until dark.",
+ "Your voice comes back at you off the rock, twice, and you learn what your own voice sounds like.",
+ "A rockfall closes the pass. You are the one who calls the warning. Everyone hears it.",
+ "The mountain cats give you a splinter of white stone and tell you to come back in greenleaf.",
+ "Four clans, four tokens. The elders line them up in the dust and look at them for a long while.",
+ "At the Gathering you are asked to speak first. Not last. First.",
+ "You take longer than the others. Nobody moves. Nobody interrupts. The hollow stays quiet for you.",
+ "Someone's apprentice asks afterwards how you learned to talk like that. You tell her the truth: slowly.",
+ "The leader asks you to walk with her to the Moonstone, and to bring nothing but yourself.",
+ "The cave is cold and it gives your voice back to you exactly as it is. You find you don't mind it.",
+ "You come down the mountain in the morning knowing what you sound like, and going on talking anyway."];
+
+/* ---------------- misc content ---------------- */
+var ELDER_TALES=[
+ "In my day we crossed the frozen river on our bellies. Two of us went through. We still went back the next moon.",
+ "The loudest cat in a clan is almost never the one worth listening to. Remember that when you're deputy.",
+ "I stuttered as a kit. Badly, too. Then I was deputy for nine seasons and nobody ever said a word about it.",
+ "A good story has a beginning. Young cats start in the middle and wonder why nobody follows.",
+ "The trick isn't talking fast. It's making them want to wait.",
+ "I've listened to four leaders in my life. The best one repeated herself constantly and didn't care.",
+ "You'll meet cats who finish your sentences. Let them. Then finish yours anyway."];
+var KIT_TASKS=[
+ "how to stretch a word out long","how to start a word softly","why warriors pause in the middle of a sentence",
+ "how to tell a story with three parts","why you say a cat's name before you say \u2018he\u2019",
+ "how to keep the last word as loud as the first","what to do when somebody doesn't understand you"];
+var WISDOM=[
+ "A warrior's voice is measured by what they say, not how fast they say it.",
+ "Bumpy words are still brave words.",
+ "The clan waits for the cat who has something true to say.",
+ "Stumbling is part of the hunt. Keep going.",
+ "You're allowed to take your time. The clan isn't going anywhere.",
+ "Loud isn't strong. Steady is strong.",
+ "Every warrior here has tripped over a root. They all got up.",
+ "Being understood is worth more than being quick.",
+ "The best storytellers in the wood all pause. That's the whole secret."];
+var GATHER_PROMPTS=[
+ "Every clan is listening. Tell them the best thing you did this moon.",
+ "The other clans want to know what your territory is like. Describe it.",
+ "Tell all four clans one thing you learned since the last full moon.",
+ "A cat from another clan asks who you are. Tell them properly.",
+ "Settle an argument between two clans, out loud, in front of everyone."];
+var BADGES=[
+ {ico:"flame",name:"Three Moons",  test:function(p){return p.bestStreak>=3}},
+ {ico:"moon", name:"Full Moon",    test:function(p){return p.bestStreak>=7}},
+ {ico:"paw",  name:"Ten Patrols",  test:function(p){return p.sessions>=10}},
+ {ico:"leaf", name:"Fearless Bouncer",test:function(p){return p.bounces>=30}},
+ {ico:"mouse",name:"Elder's Favourite",test:function(p){return p.fed>=3}},
+ {ico:"star", name:"Gathering Voice",test:function(p){return p.gatherings>=1}},
+ {ico:"fish", name:"River Guest",  test:function(p){return p.sessions>=16}},
+ {ico:"feather",name:"Moor Runner",test:function(p){return p.sessions>=30}},
+ {ico:"stone",name:"Mountain Voice",test:function(p){return p.sessions>=46}},
+ {ico:"bird", name:"Four Clans",   test:function(p){return p.sessions>=62}}];
+/* ---------------- helpers ---------------- */
+function $(s,r){return (r||document).querySelector(s)}
+function all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function dayKey(d){return (d||new Date()).toLocaleDateString("en-CA")}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return dayKey(d)}
+function one(a){return a[Math.floor(Math.random()*a.length)]}
+function pick(a,n){var c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);return o}
+function rankFor(n){var r=RANKS[0];for(var i=0;i<RANKS.length;i++)if(n>=RANKS[i].at)r=RANKS[i];return r}
+function nextRank(n){for(var i=0;i<RANKS.length;i++)if(RANKS[i].at>n)return RANKS[i];return null}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function pelt(id){for(var i=0;i<PELTS.length;i++)if(PELTS[i].id===id)return PELTS[i];return PELTS[0]}
+
+var BLANK={prefix:null,pelt:"ginger",eye:EYES[0],mentor:"ash",clan:"ember",place:"hollow",
+ sessions:0,streak:0,bestStreak:0,lastDay:null,prey:0,bounces:0,fed:0,gatherings:0,micWanted:null,story:0,snd:true};
+function load(){try{var raw=localStorage.getItem("clanvoice3");if(raw){var o=JSON.parse(raw),b={};
+ for(var k in BLANK)b[k]=(k in o)?o[k]:BLANK[k];return b}}catch(e){}return Object.assign({},BLANK)}
+function save(){try{localStorage.setItem("clanvoice3",JSON.stringify(S.p))}catch(e){}}
+
+/* ---------------- microphone ---------------- */
+var Mic={ok:false,denied:false,ctx:null,an:null,buf:null,stream:null,rec:null,chunks:[],mime:""};
+Mic.init=function(cb){
+ if(Mic.ok)return cb(true);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){Mic.denied=true;return cb(false)}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  Mic.stream=st;var AC=window.AudioContext||window.webkitAudioContext;Mic.ctx=new AC();
+  if(Mic.ctx.state==="suspended")Mic.ctx.resume();
+  var src=Mic.ctx.createMediaStreamSource(st);
+  Mic.an=Mic.ctx.createAnalyser();Mic.an.fftSize=1024;Mic.an.smoothingTimeConstant=.5;
+  Mic.buf=new Uint8Array(Mic.an.fftSize);src.connect(Mic.an);Mic.ok=true;cb(true);
+ }).catch(function(){Mic.denied=true;cb(false)});
+};
+Mic.level=function(){
+ if(!Mic.ok)return 0;
+ Mic.an.getByteTimeDomainData(Mic.buf);
+ var s=0;for(var i=0;i<Mic.buf.length;i++){var v=(Mic.buf[i]-128)/128;s+=v*v}
+ return Math.min(1,Math.sqrt(s/Mic.buf.length)*4.5);
+};
+Mic.canRecord=function(){return Mic.ok&&typeof MediaRecorder!=="undefined"};
+Mic.startRec=function(){
+ if(!Mic.canRecord())return false;
+ var t=["audio/mp4","audio/webm;codecs=opus","audio/webm",""];Mic.mime="";
+ for(var i=0;i<t.length;i++){if(t[i]===""||(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t[i]))){Mic.mime=t[i];break}}
+ try{Mic.rec=Mic.mime?new MediaRecorder(Mic.stream,{mimeType:Mic.mime}):new MediaRecorder(Mic.stream)}catch(e){return false}
+ Mic.chunks=[];Mic.rec.ondataavailable=function(e){if(e.data&&e.data.size)Mic.chunks.push(e.data)};
+ Mic.rec.start();return true;
+};
+Mic.stopRec=function(cb){
+ if(!Mic.rec||Mic.rec.state==="inactive")return cb(null);
+ Mic.rec.onstop=function(){var b=new Blob(Mic.chunks,{type:Mic.mime||"audio/mp4"});cb(b.size?URL.createObjectURL(b):null)};
+ try{Mic.rec.stop()}catch(e){cb(null)}
+};
+
+/* ---------------- audio glue ---------------- */
+function sndBoot(){
+ if(!Snd.ready){ if(Snd.boot()) Snd.setMuted(!S.p.snd); }
+ Snd.resume();
+}
+function ambientHere(){
+ if(!Snd.ready||!S.p.snd)return;
+ Snd.ambient(placeOf(S.p.place).amb);
+}
+/* ---------------- state ---------------- */
+var S={p:load(),screen:"home",trials:[],ti:0,checking:false,gained:0,bounces:0,
+ ceremony:null,gathering:false,newPlace:null,newClan:null,flash:null,
+ draft:{prefix:null,pelt:"ginger",eye:EYES[0],mentor:"ash",clan:"ember"}};
+var timers=[];
+function clearTimers(){timers.forEach(function(t){clearTimeout(t);cancelAnimationFrame(t)});timers=[]}
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
+function raf(fn){var t=requestAnimationFrame(fn);timers.push(t);return t}
+function season(){return seasonOf(S.p.sessions)}
+function seasonIdx(){return Math.floor(S.p.sessions/8)%4}
+function tier(){return tierOf(S.p.sessions)}
+
+var BASE_POOL=["stretch","gentle","light","pause","bounce","stones","land","again","slow"];
+function pool(){
+ var p=BASE_POOL.slice();
+ if(S.p.sessions>=CLANS[1].at)p.push("reed");
+ if(S.p.sessions>=CLANS[2].at)p.push("heather");
+ if(S.p.sessions>=CLANS[3].at)p.push("gorge");
+ return p;
+}
+function startSession(count){
+ S.trials=["breath"].concat(pick(pool(),Math.max(1,count-2)),["tell"]);
+ S.ti=0;S.checking=false;S.gained=0;S.bounces=0;S.screen="session";render();
+}
+function trialDone(x){S.gained++;if(x&&x.bounces)S.bounces+=x.bounces;Snd.fx('prey');S.checking=true;render()}
+function afterCheck(){
+ S.checking=false;
+ if(S.ti+1<S.trials.length){S.ti++;render();return}
+ var today=dayKey(),already=(S.p.lastDay===today);
+ var streak=already?S.p.streak:(S.p.lastDay===yesterday()?S.p.streak+1:1);
+ var sessions=already?S.p.sessions:S.p.sessions+1;
+ var oldR=rankFor(S.p.sessions),newR=rankFor(sessions);
+ var oldPl=placesOpen(S.p.sessions).length, oldCl=clansOpen(S.p.sessions).length;
+ S.p.sessions=sessions;S.p.streak=streak;S.p.bestStreak=Math.max(S.p.bestStreak,streak);
+ S.p.lastDay=today;S.p.prey+=S.gained;S.p.bounces+=S.bounces;
+ if(!already)S.p.story=Math.min(STORY.length,S.p.story+1);
+ save();
+ var np=placesOpen(sessions);S.newPlace=(np.length>oldPl)?np[np.length-1]:null;
+ var nc=clansOpen(sessions);S.newClan=(nc.length>oldCl)?nc[nc.length-1]:null;
+ S.ceremony=(newR.name!==oldR.name)?newR:null;
+ S.gathering=(!already&&sessions%7===0);
+ if(S.ceremony)Snd.fx('rank'); else if(S.newClan)Snd.fx('clan'); else if(S.gathering)Snd.fx('gather'); else Snd.fx('page');
+ S.screen="done";render();
+}
+
+/* ---------------- shared bits ---------------- */
+function mentorBar(line){
+ var m=mentorOf(S.p.mentor);
+ return '<div class="mentor">'+catArt(m.pelt,m.eye,52)+
+  '<div style="flex:1"><div class="who">'+m.name+'</div><div class="say">'+esc(line)+'</div></div></div>';
+}
+function shell(step,total,t,body,mline){
+ return '<div class="stack">'+
+  '<div><div class="eyebrow">Trial '+step+' of '+total+' \u00b7 '+placeOf(S.p.place).name+'</div>'+
+  '<h2 style="margin:6px 0 8px">'+t.title+'</h2><p class="muted">'+t.coach+'</p></div>'+
+  (mline?mentorBar(mline):'')+body+'<button class="link" id="skipBtn">Skip this trial</button></div>';
+}
+function meterBox(id){return '<div class="meter"><canvas id="'+id+'" width="640" height="230" style="width:100%;height:100%"></canvas></div>'}
+function traceStart(id,onFrame){
+ var cv=$("#"+id);if(!cv)return function(){};
+ var cx=cv.getContext("2d"),W=cv.width,H=cv.height,pts=[],live=true;
+ function frame(){
+  if(!live)return;
+  var lv=Mic.level();pts.push(lv);if(pts.length>160)pts.shift();
+  cx.clearRect(0,0,W,H);
+  cx.strokeStyle="#2C4436";cx.lineWidth=2;cx.beginPath();cx.moveTo(0,H-14);cx.lineTo(W,H-14);cx.stroke();
+  var grd=cx.createLinearGradient(0,0,0,H);grd.addColorStop(0,"#F2C452");grd.addColorStop(1,"#86B86A");
+  cx.beginPath();
+  for(var i=0;i<pts.length;i++){var x=(i/159)*W,y=H-14-pts[i]*(H-30);i?cx.lineTo(x,y):cx.moveTo(x,y)}
+  cx.strokeStyle=grd;cx.lineWidth=5;cx.lineJoin="round";cx.lineCap="round";cx.stroke();
+  if(onFrame)onFrame(lv,pts);
+  raf(frame);
+ }
+ frame();return function(){live=false};
+}
+function stepRow(idx,len,label,id){
+ return '<div class="row" style="align-items:center"><span class="muted" style="font-size:13px">'+(idx+1)+" / "+len+'</span>'+
+  '<div style="flex:1"><button class="btn ember" id="'+id+'">'+label+'</button></div></div>';
+}
+
+/* ---------------- trials ---------------- */
+var TRIALS={};
+
+TRIALS.breath={title:"Settle the Fur",
+ coach:"Sit like a cat about to nap. Breathe low, into your belly \u2014 not high in your chest.",
+ body:function(){
+  var n=tier()+3,p="";for(var i=0;i<n;i++)p+='<span id="bp'+i+'">'+ico("paw",20,"#2C4436")+'</span>';
+  return '<div style="display:grid;place-items:center;padding:6px 0;min-height:236px">'+
+   '<div style="width:200px;height:200px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center">'+
+   '<div id="bC" style="width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(134,184,106,.4),var(--raised));border:2px solid var(--moss);display:grid;place-items:center;transform:scale(.8);transition:transform .6s ease">'+
+   '<span id="bL" class="d" style="font-size:21px">Ready?</span></div></div>'+
+   '<div class="row" style="gap:9px;margin-top:16px">'+p+'</div></div>'+
+   '<button class="btn" id="bGo">Start breathing</button>';},
+ mount:function(){
+  var N=tier()+3,ph=[{l:"Breathe in",ms:4000,s:1},{l:"Hold",ms:1500,s:1},{l:"Let it out",ms:6000,s:.55}];
+  var i=0,r=0,run=false,C=$("#bC"),L=$("#bL"),B=$("#bGo");
+  function step(){
+   if(!run)return;var q=ph[i];L.textContent=q.l;
+   C.style.transition="transform "+q.ms+"ms cubic-bezier(.4,0,.3,1)";C.style.transform="scale("+q.s+")";
+   Snd.fx("breath");
+   later(function(){
+    if(!run)return;i=(i+1)%3;
+    if(i===0){r++;var d=$("#bp"+(r-1));if(d)d.innerHTML=ico("paw",20,"#86B86A");
+     if(r>=N){run=false;L.textContent="Calm";B.className="btn ember";B.disabled=false;
+      B.textContent="Done \u2014 next trial";B.onclick=function(){trialDone()};return}}
+    step();},q.ms);}
+  B.onclick=function(){run=true;B.className="btn ghost";B.textContent="Breathing\u2026";B.disabled=true;step()};}
+};
+
+TRIALS.stretch={title:"The Long Vine",gift:"ember",
+ coach:"Stretch the first sound out loooong and smooth, like a vine growing, then finish gently.",
+ mline:1,
+ body:function(){
+  return '<div class="card" style="min-height:126px;display:grid;place-items:center"><div class="word" id="sW"></div></div>'+
+   (Mic.ok?meterBox("sCv"):'<div class="bar"><i id="sBar"></i></div>')+
+   '<button class="pad" id="sPad"><span id="sP">'+ico("paw",42,"#86B86A")+'</span>'+
+   '<span class="hint" id="sH">'+(Mic.ok?"Hold the paw and hold the sound":"Press and hold, and say it")+'</span></button>'+
+   stepRow(0,1,"Next","sN").replace("1 / 1",'<span id="sC"></span>');},
+ mount:function(){
+  var words=pick(bank(B_STRETCH,tier()),5+tier()),idx=0,held=0,r=null,st=0,rel=false,voiced=0,stop=null;
+  var target=1200+tier()*500;
+  var W=$("#sW"),pad=$("#sPad"),H=$("#sH"),P=$("#sP"),Cn=$("#sC"),N=$("#sN"),bar=$("#sBar");
+  function draw(){
+   var w=words[idx],f=w.charAt(0),reps=Math.min(12,Math.floor(held/180));
+   W.innerHTML='<span style="color:var(--gold)">'+f+f.toLowerCase().repeat(reps)+'</span>'+esc(w.slice(1));
+   if(bar){bar.style.width=Math.min(100,held/(target/100))+"%";bar.style.background=held>=target?"var(--moss)":"var(--ember)"}
+   Cn.textContent=(idx+1)+" / "+words.length;
+   N.textContent=(idx+1>=words.length)?"Finish trial":"Next word";}
+  function loop(){held=Date.now()-st;draw();r=raf(loop)}
+  pad.addEventListener("pointerdown",function(e){
+   e.preventDefault();rel=false;held=0;voiced=0;st=Date.now();
+   P.innerHTML=ico("paw",42,"#F2C452");H.textContent="keep going\u2026";loop();
+   if(Mic.ok)stop=traceStart("sCv",function(lv){if(lv>.06)voiced+=16});});
+  function up(){
+   if(rel||!r)return;cancelAnimationFrame(r);r=null;rel=true;if(stop){stop();stop=null}
+   var good=Mic.ok?voiced>=target:held>=target;
+   pad.style.borderColor=good?"var(--moss)":"var(--line)";P.innerHTML=ico("paw",42,"#86B86A");
+   H.textContent=Mic.ok?(good?"You held that sound for "+(voiced/1000).toFixed(1)+" seconds. That's a long vine."
+     :"About "+(voiced/1000).toFixed(1)+" seconds \u2014 keep the sound going the whole time.")
+    :(good?"Nice long stretch":"Try holding it a bit longer");
+   N.className="btn ember";Snd.fx(good?"great":"soft");}
+  pad.addEventListener("pointerup",up);pad.addEventListener("pointerleave",up);pad.addEventListener("pointercancel",up);
+  N.onclick=function(){if(idx+1>=words.length)return trialDone();
+   idx++;held=0;rel=false;pad.style.borderColor="var(--line)";
+   H.textContent=Mic.ok?"Hold the paw and hold the sound":"Press and hold, and say it";draw();};
+  draw();}
+};
+
+TRIALS.gentle={title:"Soft Paws",
+ coach:"Start as quietly as a cat stepping on moss, then let your voice grow. No hard push at the beginning.",
+ mline:1,
+ body:function(){
+  return '<div class="card"><div class="word" id="gW" style="margin-bottom:16px"></div>'+
+   '<div style="position:relative;height:76px">'+
+   '<svg viewBox="0 0 300 74" width="100%" height="74" preserveAspectRatio="none">'+
+   '<path d="M6 66 C 90 66, 150 20, 294 8" fill="none" stroke="#2C4436" stroke-width="3" stroke-linecap="round"/>'+
+   '<path id="gP" d="M6 66 C 90 66, 150 20, 294 8" fill="none" stroke="#86B86A" stroke-width="4" stroke-linecap="round" stroke-dasharray="330" stroke-dashoffset="330"/></svg>'+
+   '<div id="gPaw" style="position:absolute;left:0;top:54px">'+ico("paw",22,"#F2C452")+'</div></div>'+
+   '<div class="row" style="justify-content:space-between"><span class="muted" style="font-size:12px">whisper</span>'+
+   '<span class="muted" style="font-size:12px">easy voice</span></div></div>'+
+   (Mic.ok?meterBox("gCv")+'<p class="muted center" id="gJ" style="font-size:13.5px;min-height:20px"></p>':'')+
+   '<button class="btn ghost" id="gPlay">Play the glide, say it along</button>'+
+   stepRow(0,1,"I said it \u2014 next","gN").replace("1 / 1",'<span id="gC"></span>');},
+ mount:function(){
+  var words=pick(bank(B_GENTLE,tier()),5+tier()),idx=0;
+  var W=$("#gW"),path=$("#gP"),pw=$("#gPaw"),play=$("#gPlay"),Cn=$("#gC"),N=$("#gN"),J=$("#gJ");
+  function draw(){W.textContent=words[idx];Cn.textContent=(idx+1)+" / "+words.length;
+   N.textContent=(idx+1>=words.length)?"Finish trial":"I said it \u2014 next";
+   path.setAttribute("stroke-dashoffset",330);pw.style.left="0";pw.style.top="54px";if(J)J.textContent="";}
+  play.onclick=function(){
+   play.disabled=true;play.textContent="Slide your voice up\u2026";
+   var s=Date.now(),first=[],stop=null;
+   if(Mic.ok)stop=traceStart("gCv",function(lv){if(Date.now()-s<700)first.push(lv)});
+   (function lp(){
+    var el=Date.now()-s,p=Math.min(1,el/2400);
+    path.setAttribute("stroke-dashoffset",330-330*p);pw.style.left=(p*93)+"%";pw.style.top=(54-p*51)+"px";
+    if(p<1)raf(lp);
+    else{play.disabled=false;play.textContent="Play it again";
+     if(stop){stop();var pk=0;first.forEach(function(v){pk=Math.max(pk,v)});
+      if(J)J.textContent=first.length?(pk>.42?"That was a hard start \u2014 begin quieter and grow into it."
+       :"Soft start. That's exactly it."):""}}
+   })();};
+  N.onclick=function(){if(idx+1>=words.length)return trialDone();idx++;play.textContent="Play the glide, say it along";draw()};
+  draw();}
+};
+
+TRIALS.light={title:"Snow Steps",
+ coach:"B, P, T, D, K and G get squeezed hard. Touch them lightly \u2014 like a cat crossing snow without breaking the crust.",
+ body:function(){
+  return '<div class="card" style="min-height:112px;display:grid;place-items:center"><div class="word" id="lW"></div></div>'+
+   '<button class="pad" id="lPad"><span id="lP">'+ico("paw",42,"#86B86A")+'</span>'+
+   '<span class="hint" id="lH">Tap quick and light while you say it</span></button>'+
+   stepRow(0,1,"Next","lN").replace("1 / 1",'<span id="lC"></span>');},
+ mount:function(){
+  var words=pick(bank(B_LIGHT,tier()),5+tier()),idx=0,down=0;
+  var W=$("#lW"),pad=$("#lPad"),H=$("#lH"),P=$("#lP"),Cn=$("#lC"),N=$("#lN");
+  function draw(){var w=words[idx];
+   W.innerHTML='<span style="color:var(--gold)">'+esc(w.charAt(0))+'</span>'+esc(w.slice(1));
+   Cn.textContent=(idx+1)+" / "+words.length;N.textContent=(idx+1>=words.length)?"Finish trial":"Next";
+   pad.style.borderColor="var(--line)";pad.style.background="var(--raised)";
+   P.innerHTML=ico("paw",42,"#86B86A");H.textContent="Tap quick and light while you say it";}
+  pad.addEventListener("pointerdown",function(e){e.preventDefault();down=Date.now()});
+  pad.addEventListener("pointerup",function(){
+   var lt=(Date.now()-down)<260;
+   pad.style.borderColor=lt?"var(--moss)":"var(--blood)";
+   pad.style.background=lt?"rgba(134,184,106,.13)":"rgba(180,87,63,.13)";
+   P.innerHTML=ico("paw",42,lt?"#86B86A":"#B4573F");Snd.fx(lt?"good":"step");
+   H.textContent=lt?"Light as snow. That's the feeling you want in your mouth too."
+    :"Heavy paw \u2014 quicker and softer.";});
+  N.onclick=function(){if(idx+1>=words.length)return trialDone();idx++;draw()};
+  draw();}
+};
+
+TRIALS.pause={title:"The Hunter's Pause",
+ coach:"A hunting cat moves, then freezes, then moves. Say one piece, stop and breathe, then take the next.",
+ body:function(){
+  return '<div class="card" id="pB" style="min-height:196px;display:flex;flex-direction:column;justify-content:center;gap:12px"></div>'+
+   '<button class="btn" id="pN">Next piece</button><div class="center muted" style="font-size:13px" id="pC"></div>';},
+ mount:function(){
+  var lines=pick(bank(B_SENT,tier()),3),li=0,ck=0,lock=false;
+  var B=$("#pB"),N=$("#pN"),Cn=$("#pC");
+  function draw(){
+   var parts=lines[li].split("|"),h="";
+   for(var k=0;k<=ck;k++)h+='<div style="display:flex;gap:11px;align-items:flex-start">'+
+    '<span style="margin-top:4px">'+ico("paw",16,k===ck?"#F2C452":"#2C4436")+'</span>'+
+    '<span class="d" style="font-size:23px;line-height:1.35;color:'+(k===ck?"var(--bone)":"var(--muted)")+'">'+esc(parts[k])+'</span></div>';
+   var last=ck+1>=parts.length;
+   if(!last)h+='<div class="muted" style="font-size:12px;letter-spacing:1.5px;padding-left:27px">'+(lock?"\u2026pause\u2026":"ready")+'</div>';
+   B.innerHTML=h;N.disabled=lock;N.className="btn"+(last?" ember":"");
+   N.textContent=lock?"Breathe\u2026":last?(li+1<lines.length?"Next sentence":"Finish trial"):"Next piece";
+   Cn.textContent="Sentence "+(li+1)+" of "+lines.length;}
+  N.onclick=function(){
+   if(lock)return;var parts=lines[li].split("|");
+   if(ck+1<parts.length){ck++;lock=true;Snd.fx('step');draw();later(function(){lock=false;draw()},750)}
+   else if(li+1<lines.length){li++;ck=0;draw()}else trialDone();};
+  draw();}
+};
+
+TRIALS.bounce={title:"Bounce On Purpose",
+ coach:"Backwards on purpose: bounce the start three times, loose and easy, then finish. When you choose to bounce, bumps stop being scary.",
+ mline:1,
+ body:function(){
+  var p="";for(var k=0;k<3;k++)p+='<button class="tap" data-bp="'+k+'">'+ico("paw",30,"#2C4436")+'</button>';
+  return '<div class="card" style="min-height:112px;display:grid;place-items:center"><div class="word" id="oW"></div></div>'+
+   '<div class="row" style="justify-content:center;gap:14px">'+p+'</div>'+
+   '<div class="center muted" style="font-size:14px" id="oH"></div>'+
+   stepRow(0,1,"Next","oN").replace("1 / 1",'<span id="oC"></span>');},
+ mount:function(){
+  var words=pick(bank(B_BOUNCE,tier()),5),idx=0,taps=0,tot=0;
+  var W=$("#oW"),H=$("#oH"),Cn=$("#oC"),N=$("#oN");N.disabled=true;
+  function draw(){
+   var w=words[idx],syl=w.slice(0,2),h="";
+   for(var k=0;k<taps;k++)h+='<span style="color:var(--ember);opacity:'+(.55+k*.15)+'">'+esc(syl)+'-</span>';
+   h+='<span style="color:'+(taps>=3?"var(--moss)":"var(--muted)")+'">'+esc(w)+'</span>';
+   W.innerHTML=h;
+   all("[data-bp]").forEach(function(b,k){var on=taps>k;
+    b.style.borderColor=on?"var(--ember)":"var(--line)";
+    b.style.background=on?"rgba(228,129,60,.2)":"var(--raised)";
+    b.innerHTML=ico("paw",30,on?"#E4813C":"#2C4436");});
+   H.textContent=taps>=3?"Now say the whole thing, smooth and easy.":"Tap "+(3-taps)+" more \u2014 say \u201c"+syl+"-\u201d each time";
+   Cn.textContent=(idx+1)+" / "+words.length;N.disabled=taps<3;
+   N.textContent=(idx+1>=words.length)?"Finish trial":"Next";}
+  all("[data-bp]").forEach(function(b){b.onclick=function(){taps=Math.min(3,parseInt(b.getAttribute("data-bp"),10)+1);Snd.fx('step');draw()}});
+  N.onclick=function(){tot+=taps;if(idx+1>=words.length)return trialDone({bounces:tot});idx++;taps=0;draw()};
+  draw();}
+};
+
+TRIALS.stones={title:"Three Stones",
+ coach:"Cross the stream on three stones: what happened first, what happened next, how it ended. Say each part out loud, then step across.",
+ mline:1,
+ body:function(){
+  return '<div class="card"><div class="eyebrow">Tell about</div><p class="d" id="stP" style="font-size:22px;margin-top:8px"></p></div>'+
+   '<div class="row" style="justify-content:center;gap:12px">'+
+   '<button class="stone" data-st="0">First</button><button class="stone" data-st="1">Then</button>'+
+   '<button class="stone" data-st="2">Finally</button></div>'+
+   '<p class="muted center" id="stH" style="min-height:44px"></p>'+
+   '<button class="btn ember" id="stN" disabled>All three \u2014 finish</button>';},
+ mount:function(){
+  var done=[0,0,0],H=$("#stH"),N=$("#stN");
+  var tips=["Start with who and where. \u201cMe and my brother were in the kitchen\u2026\u201d",
+   "Now the middle. What actually happened?","Land it. How did it end, or what do you think now?"];
+  $("#stP").textContent=one(bank(B_STONES,tier()));H.textContent=tips[0];
+  all("[data-st]").forEach(function(b){b.onclick=function(){
+   var i=parseInt(b.getAttribute("data-st"),10);done[i]=1;b.className="stone on";Snd.fx('step');
+   var nx=done.indexOf(0);
+   H.textContent=nx<0?"Three stones, one story. That's what makes it easy to follow.":tips[nx];
+   N.disabled=nx>=0;};});
+  N.onclick=function(){trialDone()};}
+};
+
+TRIALS.land={title:"Land the Ending",
+ coach:"A lot of cats start strong and let the end fall away \u2014 and the last word is usually the important one. Keep the gold word as loud as the first.",
+ body:function(){
+  return '<div class="card" style="min-height:124px;display:grid;place-items:center"><div class="word" id="dW"></div></div>'+
+   (Mic.ok?meterBox("dCv")+'<p class="muted center" id="dJ" style="font-size:13.5px;min-height:22px"></p>'
+    :'<p class="muted center" style="font-size:13.5px">Say it once, then again keeping the last word strong.</p>')+
+   '<button class="btn'+(Mic.ok?'':' ghost')+'" id="dGo">'+(Mic.ok?"Listen while I say it":"I said it")+'</button>'+
+   stepRow(0,1,"Next line","dN").replace("1 / 1",'<span id="dC"></span>');},
+ mount:function(){
+  var lines=pick(bank(B_LAND,tier()),4),idx=0,W=$("#dW"),Cn=$("#dC"),N=$("#dN"),Go=$("#dGo"),J=$("#dJ");
+  function draw(){W.innerHTML=esc(lines[idx][0])+' <span style="color:var(--gold)">'+esc(lines[idx][1])+'</span>.';
+   Cn.textContent=(idx+1)+" / "+lines.length;N.textContent=(idx+1>=lines.length)?"Finish trial":"Next line";if(J)J.textContent="";}
+  Go.onclick=function(){
+   if(!Mic.ok)return;Go.disabled=true;Go.textContent="Listening\u2026";
+   var vals=[],s=Date.now(),stop=traceStart("dCv",function(lv){vals.push({t:Date.now()-s,v:lv})});
+   later(function(){
+    stop();Go.disabled=false;Go.textContent="Try it again";
+    var loud=vals.filter(function(x){return x.v>.07});
+    if(loud.length<8){J.textContent="I didn't hear much \u2014 say the whole line out loud.";return}
+    var st=loud[0].t,en=loud[loud.length-1].t,cut=st+(en-st)*.65,a=0,an=0,b=0,bn=0;
+    loud.forEach(function(x){if(x.t<cut){a+=x.v;an++}else{b+=x.v;bn++}});
+    var e=an?a/an:0,l=bn?b/bn:0,r=e?l/e:1;
+    J.textContent=r>=.8?"You kept it strong right to the end. That's the one."
+     :r>=.6?"It faded a little at the end. Land that gold word."
+     :"The end dropped away \u2014 the last word was much quieter than the first.";
+   },4600);};
+  N.onclick=function(){if(idx+1>=lines.length)return trialDone();idx++;draw()};
+  draw();}
+};
+
+TRIALS.again={title:"Say It Another Way",
+ coach:"Sometimes a cat doesn't catch what you said. The fix isn't louder or faster \u2014 it's different words.",
+ mline:1,
+ body:function(){
+  return '<div class="card"><div class="eyebrow">Say this</div><p class="d" id="aS" style="font-size:24px;margin-top:8px"></p></div>'+
+   '<div class="card" style="border-color:var(--ember)"><div class="eyebrow" style="color:var(--ember)">They didn\u2019t catch it</div>'+
+   '<p class="d" id="aT" style="font-size:20px;margin-top:8px;color:var(--gold)"></p></div>'+
+   stepRow(0,1,"Said both \u2014 next","aN").replace("1 / 1",'<span id="aC"></span>');},
+ mount:function(){
+  var cards=pick(bank(B_AGAIN,tier()),4),idx=0,A=$("#aS"),T=$("#aT"),Cn=$("#aC"),N=$("#aN");
+  function draw(){A.textContent=cards[idx].say;T.textContent=cards[idx].twist;
+   Cn.textContent=(idx+1)+" / "+cards.length;N.textContent=(idx+1>=cards.length)?"Finish trial":"Said both \u2014 next";}
+  N.onclick=function(){if(idx+1>=cards.length)return trialDone();idx++;draw()};
+  draw();}
+};
+
+TRIALS.slow={title:"Slow Patrol",
+ coach:"Match the paw. It moves one word at a time, slower than you'd normally go. Don't run ahead.",
+ body:function(){
+  return '<div class="card" style="min-height:150px;display:grid;place-items:center">'+
+   '<div class="d" id="wL" style="font-size:25px;line-height:1.5;text-align:center"></div></div>'+
+   '<div class="row" style="justify-content:center;align-items:center;gap:10px">'+
+   '<span class="muted" style="font-size:13px">slower</span>'+
+   '<input id="wS" type="range" min="320" max="700" value="470" style="flex:1;accent-color:#86B86A">'+
+   '<span class="muted" style="font-size:13px">faster</span></div>'+
+   '<button class="btn" id="wGo">Start the patrol</button>'+
+   stepRow(0,1,"Next line","wN").replace("1 / 1",'<span id="wC"></span>');},
+ mount:function(){
+  var lines=pick(bank(B_SLOW,tier()),3),idx=0,L=$("#wL"),Go=$("#wGo"),N=$("#wN"),Cn=$("#wC"),sp=$("#wS");
+  function draw(k){
+   var ws=lines[idx].split(" "),h="";
+   for(var i=0;i<ws.length;i++)h+='<span style="color:'+(i<k?"var(--bone)":i===k?"var(--gold)":"var(--line)")+'">'+esc(ws[i])+' </span>';
+   L.innerHTML=h;Cn.textContent=(idx+1)+" / "+lines.length;
+   N.textContent=(idx+1>=lines.length)?"Finish trial":"Next line";}
+  Go.onclick=function(){
+   var ws=lines[idx].split(" "),k=0,ms=parseInt(sp.value,10);
+   Go.disabled=true;Go.textContent="Stay with the paw\u2026";
+   (function tick(){
+    draw(k);k++;
+    if(k<=ws.length){Snd.fx('tap');later(tick,ms)}
+    else{draw(ws.length);Go.disabled=false;Go.textContent="Walk it again"}})();};
+  N.onclick=function(){if(idx+1>=lines.length)return trialDone();idx++;draw(-1)};
+  draw(-1);}
+};
+
+TRIALS.reed={title:"Hold the Reed",clan:"mist",
+ coach:"A Mistclan trick. Take a low belly breath and hold one steady sound \u2014 aaah \u2014 all the way across the water. Steady beats loud.",
+ mline:1,
+ body:function(){
+  var t=one(B_REED[tier()]);
+  return '<div class="card" style="text-align:center"><div class="eyebrow">Reach the far bank</div>'+
+   '<div class="d" id="rT" style="font-size:34px;color:var(--gold);margin-top:6px" data-target="'+t+'">'+t+' seconds</div></div>'+
+   '<div style="position:relative;height:120px">'+
+   '<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="none">'+
+   '<path d="M0 96 q40 -8 80 -4 q60 6 120 -2 q60 -8 100 -2 L300 120 L0 120 Z" fill="#1C3D46"/></svg>'+
+   '<div id="rReed" style="position:absolute;left:8px;bottom:24px;width:6px;height:8px;background:linear-gradient(#8FD46A,#3E6B39);border-radius:4px;transition:height .1s linear"></div>'+
+   '<div id="rBoat" style="position:absolute;bottom:74px;left:0;transition:left .1s linear">'+ico("bird",26,"#C8B98F")+'</div></div>'+
+   (Mic.ok?meterBox("rCv"):'')+
+   '<p class="muted center" id="rJ" style="min-height:22px"></p>'+
+   '<button class="btn ember" id="rGo">'+(Mic.ok?"Take a breath and go":"Hold the paw and the sound")+'</button>'+
+   '<button class="btn ghost" id="rN">Finish trial</button>';},
+ mount:function(){
+  var target=parseInt($("#rT").getAttribute("data-target"),10)*1000;
+  var Go=$("#rGo"),J=$("#rJ"),reed=$("#rReed"),boat=$("#rBoat"),rounds=0;
+  function run(){
+   var voiced=0,s=Date.now(),stop=null,done=false;
+   Go.disabled=true;Go.textContent="Hold it\u2026";
+   function finish(){
+    if(done)return;done=true;if(stop)stop();
+    Go.disabled=false;rounds++;
+    var got=(voiced/1000).toFixed(1);
+    J.textContent=voiced>=target?"You crossed it \u2014 "+got+" seconds of steady sound."
+     :"You got "+got+" seconds. The far bank is "+(target/1000)+".";
+    Go.textContent=rounds>=3?"One more go":"Try it again";
+    if(rounds>=2)$("#rN").className="btn ember";
+   }
+   if(Mic.ok){
+    stop=traceStart("rCv",function(lv){
+     if(lv>.06)voiced+=16;
+     var p=Math.min(1,voiced/target);
+     reed.style.height=(8+p*74)+"px";boat.style.left=(p*88)+"%";
+     if(voiced>=target)finish();});
+    later(finish,target+4000);
+   } else {
+    (function tick(){
+     if(done)return;voiced=Date.now()-s;
+     var p=Math.min(1,voiced/target);reed.style.height=(8+p*74)+"px";boat.style.left=(p*88)+"%";
+     if(voiced>=target)return finish();raf(tick);})();
+   }
+  }
+  Go.onclick=run;
+  $("#rN").onclick=function(){trialDone()};}
+};
+
+TRIALS.heather={title:"Run the Heather",clan:"thorn",
+ coach:"A Thornclan game. Four things, one breath, said clearly enough that a moor cat could repeat them back. Pause between each \u2014 running them together is how they get lost.",
+ mline:1,
+ body:function(){
+  return '<div class="card" id="hB" style="min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px"></div>'+
+   '<p class="muted center" id="hJ" style="min-height:22px"></p>'+
+   '<button class="btn" id="hGo">Start the run</button>'+
+   stepRow(0,1,"Next set","hN").replace("1 / 1",'<span id="hC"></span>');},
+ mount:function(){
+  var sets=pick(bank(B_HEATHER,tier()),3),idx=0,B=$("#hB"),Go=$("#hGo"),N=$("#hN"),Cn=$("#hC"),J=$("#hJ");
+  function draw(k){
+   var it=sets[idx],h="";
+   for(var i=0;i<it.length;i++)h+='<div style="display:flex;gap:11px;align-items:center">'+
+    ico("paw",16,i<=k?"#F2C452":"#2C4436")+
+    '<span class="d" style="font-size:23px;color:'+(i<=k?"var(--bone)":"var(--line)")+'">'+esc(it[i])+'</span></div>';
+   B.innerHTML=h;Cn.textContent=(idx+1)+" / "+sets.length;
+   N.textContent=(idx+1>=sets.length)?"Finish trial":"Next set";}
+  Go.onclick=function(){
+   var it=sets[idx],k=0;Go.disabled=true;Go.textContent="Go \u2014 one at a time";
+   (function tick(){
+    draw(k);k++;
+    if(k<it.length)later(tick,1500);
+    else{Go.disabled=false;Go.textContent="Run it again";
+     J.textContent="Four things, four clear pieces. That's how a moor cat remembers them."}})();};
+  N.onclick=function(){if(idx+1>=sets.length)return trialDone();idx++;J.textContent="";draw(-1)};
+  draw(-1);}
+};
+
+TRIALS.gorge={title:"Call Across the Gorge",clan:"ash",
+ coach:"Ashclan cats are quiet until they aren't. Fill your chest and send it across \u2014 not shouty and tight, just big and open. Wait for the echo.",
+ mline:1,
+ body:function(){
+  return '<div class="card" style="min-height:118px;display:grid;place-items:center"><div class="word" id="cW"></div></div>'+
+   (Mic.ok?meterBox("cCv"):'')+
+   '<div class="card" style="min-height:56px;display:grid;place-items:center">'+
+   '<div class="d" id="cEcho" style="font-size:20px;color:var(--line)">\u2026</div></div>'+
+   '<button class="btn'+(Mic.ok?'':' ghost')+'" id="cGo">'+(Mic.ok?"Call it across":"I called it")+'</button>'+
+   stepRow(0,1,"Next call","cN").replace("1 / 1",'<span id="cC"></span>');},
+ mount:function(){
+  var lines=pick(bank(B_GORGE,tier()),4),idx=0,W=$("#cW"),E=$("#cEcho"),Go=$("#cGo"),N=$("#cN"),Cn=$("#cC");
+  function draw(){W.textContent=lines[idx];E.textContent="\u2026";E.style.color="var(--line)";
+   Cn.textContent=(idx+1)+" / "+lines.length;N.textContent=(idx+1>=lines.length)?"Finish trial":"Next call";}
+  Go.onclick=function(){
+   if(!Mic.ok){E.style.color="var(--gold)";E.textContent=lines[idx];return}
+   Go.disabled=true;Go.textContent="Listening\u2026";
+   var pk=0,stop=traceStart("cCv",function(lv){pk=Math.max(pk,lv)});
+   later(function(){
+    stop();Go.disabled=false;Go.textContent="Call it again";
+    if(pk<.2){E.style.color="var(--muted)";E.textContent="\u2026nothing came back.";return}
+    E.style.color="var(--gold)";
+    E.textContent=pk>=.5?lines[idx].toLowerCase()+"\u2026 "+lines[idx].toLowerCase()
+     :lines[idx].toLowerCase()+"\u2026";
+   },3600);};
+  N.onclick=function(){if(idx+1>=lines.length)return trialDone();idx++;draw()};
+  draw();}
+};
+
+TRIALS.tell={title:"Tell the Clan",
+ coach:"The real hunt: talking with nobody correcting you. Pick a tool to keep in your paw, then speak. Bumps are completely fine here.",
+ mline:1,
+ body:function(){
+  var secs=30+tier()*15;
+  var tools=["Stretch the first sound","Soft start","Pause between pieces","Three stones","Land the ending"];
+  var chips=tools.map(function(t,i){return '<button class="chip" data-tool="'+i+'">'+t+'</button>'}).join("");
+  var C=2*Math.PI*52;
+  return '<div class="card"><div class="eyebrow">Tonight\u2019s story</div>'+
+   '<p class="d" id="tP" style="font-size:22px;line-height:1.4;margin-top:9px"></p></div>'+
+   '<div class="row" style="flex-wrap:wrap;gap:8px">'+chips+'</div>'+
+   '<div style="display:grid;place-items:center"><svg viewBox="0 0 120 120" width="150" height="150">'+
+   '<circle cx="60" cy="60" r="52" fill="none" stroke="#2C4436" stroke-width="8"/>'+
+   '<circle id="tR" cx="60" cy="60" r="52" fill="none" stroke="#86B86A" stroke-width="8" stroke-linecap="round" '+
+   'stroke-dasharray="'+C+'" stroke-dashoffset="0" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s linear"/>'+
+   '<text id="tN" x="60" y="69" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#ECE7D9">'+secs+'</text></svg></div>'+
+   '<div id="tPlay"></div><button class="btn" id="tGo" disabled data-secs="'+secs+'">Pick a tool first</button>';},
+ mount:function(){
+  var Go=$("#tGo"),total=parseInt(Go.getAttribute("data-secs"),10),left=total,run=false,rec=false;
+  var C=2*Math.PI*52,R=$("#tR"),Nu=$("#tN"),PL=$("#tPlay");
+  $("#tP").textContent=one(bank(B_TELL,tier()));
+  all("[data-tool]").forEach(function(b){b.onclick=function(){
+   all("[data-tool]").forEach(function(x){x.className="chip"});b.className="chip on";
+   if(!run){Go.disabled=false;Go.textContent=Mic.canRecord()?"Start talking (I\u2019ll record it)":"Start talking"}};});
+  function finish(){
+   run=false;Nu.textContent="\u2713";R.setAttribute("stroke","#F2C452");R.setAttribute("stroke-dashoffset",0);
+   function done(){Snd.duck(false);Snd.fx('great');Go.className="btn ember";Go.disabled=false;Go.textContent="Done \u2014 head back to camp";
+    Go.onclick=function(){trialDone()}}
+   if(rec){Go.disabled=true;Go.textContent="Saving your voice\u2026";
+    Mic.stopRec(function(url){rec=false;
+     if(url)PL.innerHTML='<div class="card"><div class="eyebrow">Listen back</div>'+
+      '<p class="muted" style="font-size:13px;margin-top:6px">This is what the clan heard. It disappears when you leave this screen \u2014 nothing is saved.</p>'+
+      '<audio controls src="'+url+'"></audio></div>';done()});}
+   else done();}
+  function tick(){if(!run)return;left--;Nu.textContent=left;
+   R.setAttribute("stroke-dashoffset",C*(1-left/total));if(left<=0)return finish();later(tick,1000);}
+  Go.onclick=function(){run=true;rec=Mic.canRecord()&&Mic.startRec();Snd.duck(true);
+   Go.className="btn ghost";Go.textContent=rec?"Recording \u2014 tap when finished":"I\u2019m finished early";
+   Go.onclick=finish;later(tick,1000);};}
+};
+/* ---------------- mic gate ---------------- */
+function micGate(cb){
+ if(Mic.ok||S.p.micWanted===false||Mic.denied)return cb();
+ $("#app").innerHTML='<div class="stack" style="padding-top:26px">'+
+  '<div class="center">'+ico("paw",46,"#F2C452")+'<div class="eyebrow" style="margin-top:10px">Before we start</div>'+
+  '<h2 style="margin:8px 0 10px">Can the clan hear you?</h2>'+
+  '<p class="muted">If you let Clan Voice use the microphone it can show you what your voice looks like while you talk \u2014 how gently you start a word, how long you hold a sound, whether the end of a sentence fades away.</p>'+
+  '<p class="muted" style="margin-top:12px">Nothing is sent anywhere and nothing is saved. It only listens while a trial is on screen.</p></div>'+
+  '<button class="btn ember" id="micYes">Turn the ears on</button>'+
+  '<button class="btn ghost" id="micNo">Play without the microphone</button></div>';
+ $("#micYes").onclick=function(){var b=$("#micYes");b.textContent="Asking\u2026";b.disabled=true;
+  Mic.init(function(ok){S.p.micWanted=ok;save();cb()})};
+ $("#micNo").onclick=function(){S.p.micWanted=false;save();cb()};
+}
+
+/* ---------------- setup ---------------- */
+function viewSetup(){
+ var d=S.draft;
+ var names=PREFIXES.map(function(n){return '<button class="namebtn'+(d.prefix===n?' on':'')+'" data-name="'+n+'">'+n+'</button>'}).join("");
+ var pelts=PELTS.map(function(p){return '<button class="swatch'+(d.pelt===p.id?' on':'')+'" data-pelt="'+p.id+
+  '" aria-label="'+p.name+'" style="width:52px;height:52px;background:linear-gradient(135deg,'+p.lit+','+p.dark+')"></button>'}).join("");
+ var eyes=EYES.map(function(e){return '<button class="swatch'+(d.eye===e?' on':'')+'" data-eye="'+e+
+  '" aria-label="Eye colour" style="width:42px;height:42px;background:'+e+'"></button>'}).join("");
+ var ms=MENTORS.map(function(m){return '<button data-mentor="'+m.id+'" class="pickcard'+(d.mentor===m.id?' on':'')+'">'+
+  catArt(m.pelt,m.eye,58)+'<div class="d" style="font-size:16px">'+m.name+'</div>'+
+  '<div class="muted" style="font-size:11px">'+m.style+'</div></button>'}).join("");
+ return '<div class="stack">'+
+  '<div class="center"><div class="eyebrow">Welcome to the wood</div>'+
+  '<h1 style="margin:8px 0 6px">Name your cat</h1>'+
+  '<p class="muted">Apprentices are named for something in the forest. Yours changes when you earn your warrior name.</p></div>'+
+  '<div class="center">'+catArt(d.pelt,d.eye,168)+
+  '<div class="d" style="font-size:32px;color:'+(d.prefix?"var(--gold)":"var(--line)")+'">'+(d.prefix?d.prefix+"paw":"\u2026paw")+'</div></div>'+
+  '<div><div class="eyebrow" style="margin-bottom:9px">Choose a name</div><div class="grid3">'+names+'</div></div>'+
+  '<div><div class="eyebrow" style="margin-bottom:9px">Pelt</div><div class="row" style="flex-wrap:wrap">'+pelts+'</div></div>'+
+  '<div><div class="eyebrow" style="margin-bottom:9px">Eyes</div><div class="row" style="flex-wrap:wrap">'+eyes+'</div></div>'+
+  '<div><div class="eyebrow" style="margin-bottom:9px">Who trains you?</div><div class="row" style="flex-wrap:wrap;gap:9px">'+ms+'</div></div>'+
+  '<button class="btn ember" id="joinBtn"'+(d.prefix?"":" disabled")+'>'+
+   (d.prefix?"Join Emberclan as "+d.prefix+"paw":"Pick a name to continue")+'</button></div>';
+}
+function mountSetup(){
+ all("[data-name]").forEach(function(b){b.onclick=function(){S.draft.prefix=b.getAttribute("data-name");render()}});
+ all("[data-pelt]").forEach(function(b){b.onclick=function(){S.draft.pelt=b.getAttribute("data-pelt");render()}});
+ all("[data-eye]").forEach(function(b){b.onclick=function(){S.draft.eye=b.getAttribute("data-eye");render()}});
+ all("[data-mentor]").forEach(function(b){b.onclick=function(){S.draft.mentor=b.getAttribute("data-mentor");render()}});
+ var j=$("#joinBtn");if(j)j.onclick=function(){S.p=Object.assign({},BLANK,S.draft);save();S.screen="home";render()};
+}
+
+/* ---------------- chrome ---------------- */
+function topBar(){
+ var r=rankFor(S.p.sessions),se=season();
+ return '<div class="topbar">'+
+  '<div class="tbLeft"><span class="tbRank">'+r.name+'</span>'+
+  '<span class="tbSep">\u00b7</span><span class="tbSeason">'+se.name+'</span></div>'+
+  '<div class="tbRight">'+
+   '<span class="tbStreak">'+ico("flame",15,"#E4813C")+'<b>'+S.p.streak+'</b></span>'+
+   '<button class="tbBtn" id="sndBtn" aria-label="Sound">'+ico(S.p.snd?"sound":"mute",18,S.p.snd?"#86B86A":"#8FA091")+'</button>'+
+  '</div></div>';
+}
+function mountTopBar(){
+ var b=$("#sndBtn");
+ if(b)b.onclick=function(){
+  S.p.snd=!S.p.snd;save();sndBoot();Snd.setMuted(!S.p.snd);
+  if(S.p.snd){ambientHere();Snd.fx("good")} else Snd.ambient(null);
+  b.innerHTML=ico(S.p.snd?"sound":"mute",18,S.p.snd?"#86B86A":"#8FA091");
+ };
+}
+/* ---------------- home ---------------- */
+function viewHome(){
+ var p=S.p,r=rankFor(p.sessions),nr=nextRank(p.sessions),m=mentorOf(p.mentor),pl=placeOf(p.place),se=season();
+ var prog=nr?(p.sessions-r.at)/(nr.at-r.at):1;
+ var doneToday=p.lastDay===dayKey();
+ var earned=BADGES.filter(function(b){return b.test(p)});
+ var pileArr="";
+ for(var i=0;i<Math.min(12,p.prey);i++)pileArr+=ico(PREYKIND[i%4],26,"#C8B98F");
+ var pile=p.prey===0?'<span class="muted" style="font-size:13px">Empty. Finish a trial to bring something back.</span>'
+  :pileArr+(p.prey>12?'<span class="muted" style="font-size:14px;margin-left:6px">+'+(p.prey-12)+'</span>':'');
+ var untilG=7-(p.sessions%7);
+ var story=p.story>0?STORY[Math.min(STORY.length-1,p.story-1)]:null;
+ return topBar()+'<div class="center" style="margin-bottom:10px"><div class="d wordmark">Clan Voice</div></div>'+
+ '<div class="stack">'+
+  '<div class="heroWrap">'+scene(pl.art,seasonIdx(),200)+'<div class="heroFade"></div>'+
+   '<button class="heroCat" id="petBtn" aria-label="Your cat">'+catArt(p.pelt,p.eye,112)+'</button>'+
+   '<div class="heroTag"><div class="d" style="font-size:27px;line-height:1.05">'+p.prefix+r.suffix+'</div>'+
+   '<div style="font-size:12px;color:var(--moss);font-weight:700">'+r.name+' of '+clanOf(p.clan).name+'</div>'+
+   '<div class="muted" style="font-size:11.5px">'+pl.name+' \u00b7 '+se.name+'</div></div></div>'+
+  mentorBar(one(m.hello).replace("apprentice",p.prefix+r.suffix))+
+  (story?'<div class="card"><div class="eyebrow">The story so far</div>'+
+   '<p class="d" style="font-size:17px;line-height:1.5;margin-top:8px">'+esc(story)+'</p>'+
+   '<div class="muted" style="font-size:11.5px;margin-top:8px">Page '+p.story+' of '+STORY.length+'</div></div>':'')+
+  '<div class="card" style="padding:16px">'+
+   '<div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:8px">'+
+   '<span class="eyebrow">Rank progress</span><span class="muted" style="font-size:12px">'+
+   (nr?(nr.at-p.sessions)+' more days \u2192 '+nr.name:'Highest rank')+'</span></div>'+
+   '<div class="bar"><i style="width:'+Math.min(100,prog*100)+'%;background:linear-gradient(90deg,#E4813C,#F2C452)"></i></div></div>'+
+  '<div class="row">'+
+   '<div class="card stat"><b style="color:var(--ember)">'+p.streak+'</b><span>DAY STREAK</span></div>'+
+   '<div class="card stat"><b style="color:var(--moss)">'+p.sessions+'</b><span>TRAINING DAYS</span></div>'+
+   '<div class="card stat"><b style="color:var(--gold)">'+untilG+'</b><span>TO GATHERING</span></div></div>'+
+  '<div class="card"><div class="eyebrow">Fresh-kill pile</div>'+
+   '<div style="margin:10px 0 12px;min-height:30px;display:flex;flex-wrap:wrap;gap:2px;align-items:center">'+pile+'</div>'+
+   '<div class="row"><button class="btn ghost small" id="feedBtn"'+(p.prey<4?" disabled":"")+'>Feed the elders (4)</button>'+
+   '<button class="btn ghost small" id="kitBtn"'+(p.prey<6?" disabled":"")+'>Teach a kit (6)</button></div>'+
+   (S.flash?'<p class="d" style="font-size:17px;color:var(--gold);line-height:1.5;margin-top:14px">'+esc(S.flash)+'</p>':'')+'</div>'+
+  (earned.length?'<div class="card"><div class="eyebrow">Honours</div><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:10px">'+
+   earned.map(function(b){return '<div style="width:64px;text-align:center">'+ico(b.ico,26,"#F2C452")+
+   '<div class="muted" style="font-size:10px;line-height:1.25">'+b.name+'</div></div>'}).join("")+'</div></div>':'')+
+  '<button class="btn ember" data-start="5">'+(doneToday?"Train again \u00b7 10 min":"Begin today\u2019s training \u00b7 10 min")+'</button>'+
+  '<button class="btn ghost" data-start="3">Quick patrol \u00b7 5 min</button>'+
+  '<button class="btn ghost" id="mapBtn">The four territories</button>'+
+  (doneToday?'<p class="d center" style="font-size:16px;color:var(--gold)">You already trained today. The clan is fed.</p>':'')+
+  '<button class="link" id="grownBtn">For grown-ups</button></div>';
+}
+function mountHome(){
+ mountTopBar();
+ var pet=$("#petBtn");
+ if(pet)pet.onclick=function(){sndBoot();Snd.fx("purr");pet.classList.remove("pet");void pet.offsetWidth;pet.classList.add("pet")};
+ all("[data-start]").forEach(function(b){b.onclick=function(){
+  var n=parseInt(b.getAttribute("data-start"),10);S.flash=null;micGate(function(){startSession(n)})}});
+ $("#mapBtn").onclick=function(){S.flash=null;S.screen="map";render()};
+ $("#grownBtn").onclick=function(){S.flash=null;S.screen="grownups";render()};
+ var f=$("#feedBtn");if(f)f.onclick=function(){if(S.p.prey<4)return;
+  S.p.prey-=4;S.p.fed++;save();S.flash="An elder takes the vole and settles back. \u201c"+one(ELDER_TALES)+"\u201d";render()};
+ var k=$("#kitBtn");if(k)k.onclick=function(){if(S.p.prey<6)return;
+  S.p.prey-=6;save();S.flash="A kit follows you round all afternoon. Teach her one thing out loud, properly: \u201c"+one(KIT_TASKS)+".\u201d";render()};
+}
+
+/* ---------------- territory map ---------------- */
+function viewMap(){
+ var n=S.p.sessions;
+ var body=CLANS.map(function(c){
+  var open=n>=c.at, mine=S.p.clan===c.id;
+  var places=PLACES.filter(function(x){return x.clan===c.id});
+  var list=open?places.map(function(pl){
+   var po=n>=placeUnlockAt(pl),cur=S.p.place===pl.id;
+   return '<button class="place'+(cur?' on':'')+'" data-place="'+pl.id+'"'+(po?'':' disabled')+'>'+
+    '<div class="row" style="justify-content:space-between;align-items:baseline">'+
+    '<span class="d" style="font-size:18px">'+pl.name+'</span>'+
+    '<span class="muted" style="font-size:11px">'+(po?(cur?"TRAINING HERE":"TAP TO TRAIN"):"Day "+placeUnlockAt(pl))+'</span></div>'+
+    '<p class="muted" style="font-size:12.5px;margin-top:4px">'+pl.blurb+'</p></button>';}).join(""):"";
+  return '<div class="card" style="border-color:'+(mine?c.accent:"var(--line)")+';opacity:'+(open?1:.5)+'">'+
+   '<div class="row" style="justify-content:space-between;align-items:baseline">'+
+   '<h3 style="color:'+(open?c.accent:"var(--muted)")+'">'+c.name+'</h3>'+
+   '<span class="muted" style="font-size:11px">'+(mine?"YOUR CLAN":open?"ALLIED":"Day "+c.at)+'</span></div>'+
+   '<p class="muted" style="font-size:13px;margin-top:6px">'+c.blurb+'</p>'+
+   (open?'<div class="places">'+list+'</div>'
+    :'<p class="muted" style="font-size:12.5px;margin-top:8px;color:var(--line)">Train '+(c.at-n)+' more days before they will meet you.</p>')+
+   '</div>';}).join("");
+ var neutral=PLACES.filter(function(x){return x.clan==="all"}).map(function(pl){
+  var po=n>=placeUnlockAt(pl),cur=S.p.place===pl.id;
+  return '<button class="place'+(cur?' on':'')+'" data-place="'+pl.id+'"'+(po?'':' disabled')+'>'+
+   '<div class="row" style="justify-content:space-between;align-items:baseline">'+
+   '<span class="d" style="font-size:18px">'+pl.name+'</span>'+
+   '<span class="muted" style="font-size:11px">'+(po?(cur?"TRAINING HERE":"TAP TO TRAIN"):"Day "+placeUnlockAt(pl))+'</span></div>'+
+   '<p class="muted" style="font-size:12.5px;margin-top:4px">'+pl.blurb+'</p></button>';}).join("");
+ return topBar()+'<button class="link moss" id="backBtn">\u2190 Back to camp</button>'+
+  '<h1 style="margin-bottom:6px">The four territories</h1>'+
+  '<p class="muted" style="margin-bottom:14px">'+placesOpen(n).length+' of '+PLACES.length+' places open \u00b7 '+
+  clansOpen(n).length+' of 4 clans will speak to you.</p>'+
+  '<div class="stack">'+body+
+  '<div class="card"><h3>Neutral ground</h3><div class="places">'+neutral+'</div></div></div>';
+}
+function mountMap(){
+ mountTopBar();
+ $("#backBtn").onclick=function(){S.screen="home";render()};
+ all("[data-place]").forEach(function(b){b.onclick=function(){
+  var id=b.getAttribute("data-place");
+  if(S.p.sessions>=placeUnlockAt(placeOf(id))){S.p.place=id;save();render()}}});
+}
+
+/* ---------------- between trials ---------------- */
+function viewFeel(){
+ return '<div class="stack" style="padding-top:34px">'+
+  '<div class="center"><div class="eyebrow">Between trials</div>'+
+  '<h2 style="margin:8px 0 4px">How did that one feel?</h2>'+
+  '<p class="muted" style="font-size:14px">There\u2019s no wrong answer here.</p></div>'+
+  '<div class="row">'+
+  '<button class="feel" data-feel="easy">'+ico("sun",26,"#F2C452")+'<span>Felt easy</span></button>'+
+  '<button class="feel" data-feel="ok">'+ico("leaf",26,"#86B86A")+'<span>Some bumps</span></button>'+
+  '<button class="feel" data-feel="hard">'+ico("cloud",26,"#8FA091")+'<span>Hard one</span></button></div>'+
+  '<div id="feelMsg" style="min-height:78px"></div></div>';
+}
+function mountFeel(){
+ var m=mentorOf(S.p.mentor);
+ var msg={easy:one(m.praise),ok:"Bumps and all, you finished it. That\u2019s the whole job.",
+  hard:"Tough trials build the strongest warriors. You still showed up."};
+ all("[data-feel]").forEach(function(b){b.onclick=function(){
+  var k=b.getAttribute("data-feel");
+  all("[data-feel]").forEach(function(x){x.className="feel off";x.disabled=true});
+  b.className="feel on";Snd.fx(k==="easy"?"great":"good");$("#feelMsg").innerHTML=mentorBar(msg[k]);later(afterCheck,1500);};});
+}
+
+/* ---------------- ceremonies and events ---------------- */
+function viewCeremony(){
+ var r=S.ceremony;
+ return '<div class="stack center" style="padding-top:14px">'+
+  '<div class="heroWrap">'+scene("four",seasonIdx(),170)+
+  '<div class="heroCat" style="left:50%;transform:translateX(-50%)">'+catArt(S.p.pelt,S.p.eye,124)+'</div></div>'+
+  '<div class="eyebrow" style="margin-top:8px">Moonrise ceremony</div>'+
+  '<p class="muted" style="max-width:340px;margin:0 auto">The clan gathers below the great oak. The leader looks down at you and speaks your new name.</p>'+
+  '<div class="d" style="font-size:42px;color:var(--gold)">'+S.p.prefix+r.suffix+'</div>'+
+  '<div style="font-size:13.5px;color:var(--moss);font-weight:700;letter-spacing:1px">'+r.name.toUpperCase()+'</div>'+
+  '<p class="muted" style="font-size:13.5px">'+r.note+'</p>'+
+  '<button class="btn ember" id="cBtn">Take your place in the clan</button></div>';
+}
+function viewClan(){
+ var c=S.newClan,pl=PLACES.filter(function(x){return x.clan===c.id})[0];
+ var gift={mist:"Hold the Reed",thorn:"Run the Heather",ash:"Call Across the Gorge"}[c.id];
+ return '<div class="stack center" style="padding-top:10px">'+
+  scene(pl.art,seasonIdx(),180)+
+  '<div class="eyebrow">A message arrives</div>'+
+  '<h1 style="color:'+c.accent+'">'+c.name+'</h1>'+
+  '<p class="muted" style="max-width:350px;margin:0 auto">'+c.blurb+' They have opened their '+c.terrain+' to you.</p>'+
+  '<div class="card" style="border-color:'+c.accent+'"><div class="eyebrow" style="color:'+c.accent+'">They teach you something</div>'+
+  '<p class="d" style="font-size:22px;margin-top:8px">'+(gift||"A new way of talking")+'</p>'+
+  '<p class="muted" style="font-size:13px;margin-top:6px">It joins your training from tomorrow.</p></div>'+
+  '<p class="muted" style="font-size:13.5px">'+c.token+'</p>'+
+  '<button class="btn ember" id="clanBtn">Cross the border</button></div>';
+}
+function viewGathering(){
+ var C=2*Math.PI*52;
+ return '<div class="stack" style="padding-top:4px">'+scene("four",seasonIdx(),180)+
+  '<div class="center"><div class="eyebrow">Full moon</div><h1 style="margin:6px 0">The Gathering</h1>'+
+  '<p class="muted">All four clans are here. Nobody fights tonight \u2014 they just listen. One minute, and the whole hollow goes quiet for you.</p></div>'+
+  '<div class="card"><div class="eyebrow">Speak to every clan</div>'+
+  '<p class="d" id="gaP" style="font-size:22px;line-height:1.4;margin-top:9px"></p></div>'+
+  '<div style="display:grid;place-items:center"><svg viewBox="0 0 120 120" width="150" height="150">'+
+  '<circle cx="60" cy="60" r="52" fill="none" stroke="#2C4436" stroke-width="8"/>'+
+  '<circle id="gaR" cx="60" cy="60" r="52" fill="none" stroke="#F2C452" stroke-width="8" stroke-linecap="round" '+
+  'stroke-dasharray="'+C+'" stroke-dashoffset="0" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s linear"/>'+
+  '<text id="gaN" x="60" y="69" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#ECE7D9">60</text></svg></div>'+
+  '<div id="gaPlay"></div><button class="btn ember" id="gaGo">Step onto the rock</button>'+
+  '<button class="link" id="gaSkip">Not tonight</button></div>';
+}
+function mountGathering(){
+ var left=60,C=2*Math.PI*52,R=$("#gaR"),Nu=$("#gaN"),Go=$("#gaGo"),PL=$("#gaPlay"),run=false,rec=false;
+ $("#gaP").textContent=one(GATHER_PROMPTS);
+ function end(){
+  run=false;Nu.textContent="\u2713";
+  function fin(){S.p.gatherings++;save();Go.className="btn ember";Go.disabled=false;
+   Go.textContent="Sit back down with your clan";Go.onclick=function(){S.gathering=false;render()}}
+  if(rec){Go.disabled=true;Go.textContent="\u2026";
+   Mic.stopRec(function(url){rec=false;
+    if(url)PL.innerHTML='<div class="card"><div class="eyebrow">What the clans heard</div><audio controls src="'+url+'"></audio></div>';fin()});}
+  else fin();}
+ function tick(){if(!run)return;left--;Nu.textContent=left;R.setAttribute("stroke-dashoffset",C*(1-left/60));
+  if(left<=0)return end();later(tick,1000);}
+ Go.onclick=function(){run=true;rec=Mic.canRecord()&&Mic.startRec();
+  Go.className="btn ghost";Go.textContent=rec?"Recording \u2014 tap when finished":"I\u2019m finished";
+  Go.onclick=end;later(tick,1000);};
+ $("#gaSkip").onclick=function(){S.gathering=false;render()};
+}
+
+/* ---------------- done ---------------- */
+function viewDone(){
+ var s="";for(var i=0;i<S.gained;i++)s+=ico(PREYKIND[i%4],28,"#C8B98F");
+ var m=mentorOf(S.p.mentor);
+ var story=S.p.story>0?STORY[Math.min(STORY.length-1,S.p.story-1)]:null;
+ return '<div class="stack center" style="padding-top:8px">'+
+  '<div class="eyebrow">Training complete</div><h1>You made it back to camp</h1>'+
+  '<div class="row" style="justify-content:center;gap:4px">'+s+'</div>'+
+  '<p class="muted">'+S.gained+' pieces of prey added to the pile.</p>'+
+  mentorBar(one(m.praise))+
+  (story?'<div class="card"><div class="eyebrow">Later that night</div>'+
+   '<p class="d" style="font-size:18px;line-height:1.5;margin-top:8px;text-align:left">'+esc(story)+'</p></div>':'')+
+  (S.newPlace?'<div class="card" style="border-color:var(--gold)"><div class="eyebrow" style="color:var(--gold)">New ground</div>'+
+   '<p class="d" style="font-size:20px;margin-top:6px">'+S.newPlace.name+' is open to you.</p>'+
+   '<p class="muted" style="font-size:13px;margin-top:4px">'+S.newPlace.blurb+'</p></div>':'')+
+  '<div class="card"><div class="eyebrow">Warrior wisdom</div>'+
+  '<p class="d" style="font-size:20px;color:var(--gold);line-height:1.45;margin-top:10px">'+one(WISDOM)+'</p></div>'+
+  '<div class="row">'+
+  '<div class="card stat"><b style="color:var(--ember)">'+S.p.streak+'</b><span>DAY STREAK</span></div>'+
+  '<div class="card stat"><b style="color:var(--moss)">'+S.p.sessions+'</b><span>TOTAL DAYS</span></div></div>'+
+  '<button class="btn ember" id="homeBtn">Back to camp</button></div>';
+}
+
+/* ---------------- grown-ups ---------------- */
+function viewGrownups(){
+ var n=S.p.sessions;
+ return '<button class="link moss" id="backBtn">\u2190 Back to camp</button>'+
+ '<h1 style="margin-bottom:8px">For grown-ups</h1>'+
+ '<p class="muted" style="margin-bottom:18px">A practice den, not a treatment programme. It doesn\u2019t replace a speech-language pathologist, and if he has worked with one before, their goals should override anything here.</p>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">If the problem is being followed, not fluency</h3>'+
+ '<p class="muted">Five trials aim squarely at that and have nothing to do with stuttering: <b>Three Stones</b> (first / then / finally, so a story has a shape), <b>Say It Another Way</b> (repairing with different words instead of louder ones, and naming who \u201che\u201d is), <b>Land the Ending</b> (the last and most important word not fading out), <b>Slow Patrol</b> (rate), and <b>Run the Heather</b> (holding four separate ideas apart instead of running them together).</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">The fluency tools</h3>'+
+ '<p class="muted"><b>Settle the Fur</b> \u2014 diaphragmatic breathing. <b>The Long Vine</b> \u2014 prolonged speech. <b>Soft Paws</b> \u2014 easy onset. <b>Snow Steps</b> \u2014 light articulatory contact. <b>The Hunter\u2019s Pause</b> \u2014 phrasing. <b>Bounce On Purpose</b> \u2014 voluntary stuttering, so bumps stay unfrightening. <b>Hold the Reed</b> \u2014 breath support and sustained voicing. <b>Call Across the Gorge</b> \u2014 projection without strain. <b>Tell the Clan</b> \u2014 carryover into real speech.</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">How it stays interesting</h3>'+
+ '<p class="muted">Difficulty steps up on its own: single words for the first 12 days, longer words and sentences to day 30, then full phrases and harder prompts. Four clans open at days 0, 16, 30 and 46, each bringing a new trial and five new places \u2014 22 in all. The season changes every 8 days and repaints everything. A story page arrives each night; there are '+STORY.length+'. He is on day '+n+'.</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">What the microphone does</h3>'+
+ '<p class="muted">It measures loudness only \u2014 how long a sound was held, whether a word started softly or with a hard push, whether a sentence faded at the end, whether a call carried. Audio is processed on the iPad and never leaves it. The story is recorded so he can hear himself back; that recording lives in memory and is gone when he leaves the screen.</p>'+
+ '<p class="muted" style="margin-top:10px">There is deliberately no speech recognition and no fluency score. Speech-to-text is trained mostly on non-stuttered speech and misreads repetitions and blocks, so it would regularly mark him wrong when he wasn\u2019t.</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">The goal isn\u2019t fluent speech</h3>'+
+ '<p class="muted">It\u2019s easy, confident, low-struggle talking. Kids told that stuttering must be eliminated often learn to hide it instead \u2014 swapping words, going quiet, avoiding the phone. If he isn\u2019t self-conscious, protect that: keep this framed as becoming a good storyteller, never as fixing a problem.</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Sitting with him</h3>'+
+ '<p class="muted">Let him lead. Don\u2019t finish his words, don\u2019t say \u201cslow down\u201d or \u201ctake a breath\u201d mid-sentence, and hold normal eye contact through a block. Model an unhurried rate yourself and leave a full second before you answer. Ten minutes at a calm time beats thirty when he\u2019s tired.</p></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Where to get real support</h3>'+
+ '<p class="muted">The Stuttering Foundation (stutteringhelp.org) and the National Stuttering Association (westutter.org) have free family material, and the NSA runs kids\u2019 chapters where he\u2019d meet other children who stutter. ASHA (asha.org) can find a certified SLP for a re-check.</p></div>'+
+ '<div class="card"><h3 style="margin-bottom:8px">Progress</h3>'+
+ '<p class="muted" style="margin-bottom:12px">Saved on this device only.</p>'+
+ '<div id="rz"><button class="btn ghost small" id="resetBtn">Reset progress</button></div></div>'+
+ '<p class="center" style="font-size:12px;color:var(--line);margin-top:22px;line-height:1.6">An original forest-clan world made for this app. Not affiliated with, or endorsed by, any book series.</p>';
+}
+function mountGrownups(){
+ $("#backBtn").onclick=function(){S.screen="home";render()};
+ $("#resetBtn").onclick=function(){
+  $("#rz").innerHTML='<div class="row"><button class="btn ember small" id="yesR">Yes, erase everything</button>'+
+   '<button class="btn ghost small" id="noR">Cancel</button></div>';
+  $("#yesR").onclick=function(){S.p=Object.assign({},BLANK);save();S.screen="home";render()};
+  $("#noR").onclick=function(){render()};};
+}
+
+/* ---------------- render ---------------- */
+var firstTouch=false;
+function armAudio(){
+ if(firstTouch)return;firstTouch=true;
+ document.addEventListener("pointerdown",function(e){
+  sndBoot();
+  var t=e.target.closest?e.target.closest(".btn,.chip,.namebtn,.pickcard,.place,.swatch,.tap,.stone,.feel,.tbBtn,.link"):null;
+  if(t&&!t.disabled)Snd.fx("tap");
+  ambientHere();
+ },{passive:true});
+}
+function render(){
+ clearTimers();UID=0;
+ var app=$("#app");window.scrollTo(0,0);
+ armAudio();
+ app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter");
+ if(Snd.ready&&S.p.snd)ambientHere();
+ if(!S.p.prefix){app.innerHTML=viewSetup();mountSetup();return}
+ if(S.screen==="grownups"){app.innerHTML=viewGrownups();mountGrownups();return}
+ if(S.screen==="map"){app.innerHTML=viewMap();mountMap();return}
+ if(S.screen==="session"){
+  if(S.checking){app.innerHTML=viewFeel();mountFeel();return}
+  var t=TRIALS[S.trials[S.ti]],m=mentorOf(S.p.mentor);
+  app.innerHTML=shell(S.ti+1,S.trials.length,t,t.body(),t.mline?one(m.intro):null);
+  t.mount();
+  var sk=$("#skipBtn");if(sk)sk.onclick=function(){S.checking=false;afterCheck()};
+  return;}
+ if(S.screen==="done"){
+  if(S.ceremony){app.innerHTML=viewCeremony();$("#cBtn").onclick=function(){S.ceremony=null;render()};return}
+  if(S.newClan){app.innerHTML=viewClan();$("#clanBtn").onclick=function(){S.newClan=null;render()};return}
+  if(S.gathering){app.innerHTML=viewGathering();mountGathering();return}
+  app.innerHTML=viewDone();
+  $("#homeBtn").onclick=function(){S.newPlace=null;S.screen="home";render()};return;}
+ app.innerHTML=viewHome();mountHome();
+}
+render();
+
+</script>
+</body>
+</html>
